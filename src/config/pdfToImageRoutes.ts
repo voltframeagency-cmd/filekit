@@ -50,5 +50,28 @@ export const PDF_TO_IMAGE_ROUTES: Record<string, PdfToImageRouteConfig> = {
     jsonLdTitle: "FileKit Convert PDF to PNG",
     metaTitle: "Convert PDF to PNG Online — Free Local PDF Converter | FileKit",
     metaDescription: "Convert PDF documents to PNG images with sharp text and graphics locally."
+  },
+  "/pdf-to-jpeg": {
+    slug: "/pdf-to-jpeg",
+    mode: "FIXED_PAIR",
+    fixedOutputFormat: "image/jpeg",
+    navigationLabel: "PDF to JPEG",
+    h1: "Convert PDF to JPEG",
+    supportingCopy: "Convert PDF pages to high-resolution JPEG format locally in your browser memory.",
+    analyticsOperation: "pdf_to_jpeg",
+    jsonLdTitle: "FileKit Convert PDF to JPEG",
+    metaTitle: "Convert PDF to JPEG Online — Free Local PDF Converter | FileKit",
+    metaDescription: "Convert PDF documents to JPEG images locally inside your browser memory."
+  },
+  "/pdf-to-picture": {
+    slug: "/pdf-to-picture",
+    mode: "GENERAL",
+    navigationLabel: "PDF to Picture",
+    h1: "Convert PDF to Picture",
+    supportingCopy: "Save PDF document pages as high-resolution JPG or PNG picture files locally.",
+    analyticsOperation: "pdf_to_picture",
+    jsonLdTitle: "FileKit Convert PDF to Picture",
+    metaTitle: "Convert PDF to Picture Online — Free Local PDF Converter | FileKit",
+    metaDescription: "Convert PDF pages into JPG or PNG pictures locally inside your browser."
   }
 };

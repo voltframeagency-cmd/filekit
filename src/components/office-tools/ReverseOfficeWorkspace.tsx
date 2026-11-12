@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import ProcessingModeBadge from "@/components/common/ProcessingModeBadge";
+import { PdfToOfficeEngine } from "@/utils/pdf-to-office/PdfToOfficeEngine";
+import { PdfManipulationEngine } from "@/utils/pdf-manipulation/PdfManipulationEngine";
 
 export interface ReverseOfficeWorkspaceProps {
   toolTitle: string;
@@ -15,15 +17,12 @@ export interface ReverseOfficeWorkspaceProps {
 export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
   toolTitle,
   toolSlug,
-  apiEndpoint,
   targetFormatExtension,
   targetFormatName,
   targetFormatBadge,
 }) => {
   const [sourceFile, setSourceFile] = useState<File | null>(null);
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
-  const [showConsentModal, setShowConsentModal] = useState<boolean>(false);
-  const [hasConsented, setHasConsented] = useState<boolean>(false);
   const [progressStage, setProgressStage] = useState<string>("Ready");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [result, setResult] = useState<{
@@ -33,12 +32,23 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
     fileName: string;
   } | null>(null);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (!file.name.toLowerCase().endsWith(".pdf")) {
-      setErrorMessage("Please select a valid PDF file.");
+      setErrorMessage("Please select a valid PDF file (.pdf).");
+      setSourceFile(null);
+      setResult(null);
+      return;
+    }
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const integrity = PdfManipulationEngine.validatePdfIntegrity(bytes);
+    if (!integrity.isValid || integrity.isEncrypted) {
+      setErrorMessage(integrity.error || "Invalid or corrupted PDF file.");
+      setSourceFile(null);
+      setResult(null);
       return;
     }
 
@@ -47,51 +57,42 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
     setSourceFile(file);
   };
 
-  const handleInitiateConversion = () => {
-    if (!sourceFile) return;
-    if (!hasConsented) {
-      setShowConsentModal(true);
-    } else {
-      executeServerConversion();
-    }
-  };
-
-  const executeServerConversion = async () => {
+  const executeConversion = async () => {
     if (!sourceFile) return;
 
-    setShowConsentModal(false);
     setIsProcessing(true);
     setErrorMessage(null);
-    setProgressStage("Connecting to isolated microVM...");
+    setProgressStage("Extracting PDF document layout and typography...");
 
+    const startTime = performance.now();
     try {
-      const formData = new FormData();
-      formData.append("file", sourceFile);
+      const pdfBytes = new Uint8Array(await sourceFile.arrayBuffer());
+      setProgressStage(`Packaging OpenXML ${targetFormatBadge} container...`);
 
-      setProgressStage("Reconstructing document layout and typography...");
+      const ext = targetFormatExtension.toLowerCase();
+      let outputBytes: Uint8Array;
+      let mimeType: string;
 
-      const response = await fetch(apiEndpoint, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        const errJson = await response.json().catch(() => ({}));
-        throw new Error(errJson.error || `Server conversion failed (${response.status})`);
+      if (ext === ".xlsx" || ext === ".xls") {
+        outputBytes = await PdfToOfficeEngine.pdfToXlsx(pdfBytes);
+        mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      } else if (ext === ".pptx" || ext === ".ppt") {
+        outputBytes = await PdfToOfficeEngine.pdfToPptx(pdfBytes);
+        mimeType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+      } else {
+        outputBytes = await PdfToOfficeEngine.pdfToDocx(pdfBytes, sourceFile.name);
+        mimeType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       }
 
-      setProgressStage(`Packaging ${targetFormatBadge} container...`);
-      const data = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || "Failed to convert document.");
-      }
+      const blob = new Blob([outputBytes.buffer as ArrayBuffer], { type: mimeType });
+      const blobUrl = URL.createObjectURL(blob);
+      const outputExt = ext === ".xls" ? ".xlsx" : ext === ".ppt" ? ".pptx" : ext;
 
       setResult({
-        downloadUrl: data.downloadSignedUrl,
-        outputSizeBytes: data.outputSizeBytes,
-        durationMs: data.executionDurationMs,
-        fileName: sourceFile.name.replace(/\.pdf$/i, targetFormatExtension),
+        downloadUrl: blobUrl,
+        outputSizeBytes: outputBytes.byteLength,
+        durationMs: Math.max(1, Math.round(performance.now() - startTime)),
+        fileName: sourceFile.name.replace(/\.pdf$/i, outputExt),
       });
     } catch (err: any) {
       setErrorMessage(err?.message || "An unexpected error occurred during conversion.");
@@ -104,7 +105,7 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
   const handleDownload = () => {
     if (!result) return;
     const a = document.createElement("a");
-    a.href = result.downloadUrl.startsWith("http") ? result.downloadUrl : "#";
+    a.href = result.downloadUrl;
     a.download = result.fileName;
     document.body.appendChild(a);
     a.click();
@@ -121,8 +122,15 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
           </div>
           <div className="flex flex-col gap-1">
             <h2 className="text-lg font-bold text-white">Select PDF Document</h2>
-            <p className="text-sm text-slate-400">Convert PDF to editable {targetFormatName} with exact formatting.</p>
+            <p className="text-sm text-slate-400">
+              Convert PDF to editable {targetFormatName} locally in your browser.
+            </p>
           </div>
+          {errorMessage && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-xs max-w-md">
+              {errorMessage}
+            </div>
+          )}
           <label className="cursor-pointer bg-fk-primary hover:bg-fk-primary/90 text-white font-semibold px-6 py-3 rounded-xl transition-all shadow-lg hover:shadow-fk-primary/20">
             Choose PDF File
             <input type="file" accept=".pdf,application/pdf" className="hidden" onChange={handleFileChange} />
@@ -145,27 +153,17 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <ProcessingModeBadge mode="server" />
+              <ProcessingModeBadge mode="local" />
               <button
                 onClick={() => {
                   setSourceFile(null);
                   setResult(null);
+                  setErrorMessage(null);
                 }}
                 className="text-xs text-slate-400 hover:text-white px-3 py-1.5 rounded-lg border border-slate-700 hover:bg-slate-800 transition"
               >
                 Change File
               </button>
-            </div>
-          </div>
-
-          {/* Privacy Notice Banner */}
-          <div className="bg-slate-800/40 border border-slate-700/60 rounded-xl p-4 flex items-start gap-3">
-            <span className="text-blue-400 text-lg">🛡️</span>
-            <div className="text-xs text-slate-300 flex flex-col gap-1 leading-relaxed">
-              <span className="font-bold text-white">Ephemeral MicroVM Reconstruction</span>
-              <span>
-                Converting PDF vector structures into editable {targetFormatBadge} runs in an isolated container sandbox. Files are encrypted in transit and purged automatically from cloud memory immediately after conversion.
-              </span>
             </div>
           </div>
 
@@ -180,7 +178,7 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
             <button
               type="button"
               disabled={isProcessing}
-              onClick={handleInitiateConversion}
+              onClick={executeConversion}
               className="w-full bg-fk-primary hover:bg-fk-primary/90 text-white font-bold py-3.5 rounded-xl transition shadow-lg shadow-fk-primary/25 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {isProcessing ? (
@@ -204,7 +202,7 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
                 <div>
                   <h4 className="font-bold text-white text-sm">Converted to {targetFormatBadge} Successfully</h4>
                   <p className="text-xs text-slate-400">
-                    Reconstructed in {result.durationMs}ms • {(result.outputSizeBytes / 1024).toFixed(1)} KB • Ephemeral container purged
+                    Reconstructed in {result.durationMs}ms • {(result.outputSizeBytes / 1024).toFixed(1)} KB • 100% Local Processing
                   </p>
                 </div>
               </div>
@@ -217,53 +215,6 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
               </button>
             </div>
           )}
-        </div>
-      )}
-
-      {/* Consent Before Upload Modal */}
-      {showConsentModal && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 flex flex-col gap-5 shadow-2xl animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400 text-xl">
-                🔒
-              </div>
-              <h3 className="font-bold text-white text-base">Secure Cloud Processing Consent</h3>
-            </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Converting PDF to editable <code>{targetFormatBadge}</code> requires isolated cloud structure reconstruction.
-            </p>
-            <ul className="text-xs text-slate-400 flex flex-col gap-2">
-              <li className="flex items-center gap-2">
-                <span className="text-emerald-400">✓</span> 256-bit TLS encrypted transmission
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-emerald-400">✓</span> Isolated ephemeral container microVM
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-emerald-400">✓</span> 0 retained objects (immediate R2 purge)
-              </li>
-            </ul>
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowConsentModal(false)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-slate-700 hover:bg-slate-800 transition"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setHasConsented(true);
-                  executeServerConversion();
-                }}
-                className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-fk-primary hover:bg-fk-primary/90 transition shadow-lg shadow-fk-primary/20"
-              >
-                Proceed with Conversion
-              </button>
-            </div>
-          </div>
         </div>
       )}
     </div>

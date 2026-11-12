@@ -58,8 +58,7 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
       { label: "WebP to JPG", href: "/webp-to-jpg" },
       { label: "WebP to PNG", href: "/webp-to-png" },
       { label: "PNG to ICO", href: "/png-to-ico" },
-      { label: "HEIC to JPG", href: "/heic-to-jpg" },
-      { label: "HEIC to PNG", href: "/heic-to-png" },
+      { label: "ICO to PNG", href: "/ico-to-png" },
       { label: "AVIF to JPG", href: "/avif-to-jpg" },
       { label: "AVIF to PNG", href: "/avif-to-png" },
       { label: "SVG to PNG", href: "/svg-to-png" },
@@ -89,7 +88,9 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     links: [
       { label: "PDF to Image", href: "/pdf-to-image" },
       { label: "PDF to JPG", href: "/pdf-to-jpg" },
-      { label: "PDF to PNG", href: "/pdf-to-png" }
+      { label: "PDF to PNG", href: "/pdf-to-png" },
+      { label: "Extract Images", href: "/extract-images-from-pdf" },
+      { label: "PDF to Text", href: "/pdf-to-text" }
     ]
   },
   {
@@ -111,12 +112,13 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     id: "document-conversion",
     label: "DOCUMENTS & EBOOKS",
     compactLabel: "DOCUMENTS",
-    accessibleLabel: "Apple iWork, Office, and eBook document conversion tools",
+    accessibleLabel: "Office and eBook document conversion tools",
     links: [
-      { label: "Pages to PDF", href: "/pages-to-pdf" },
-      { label: "Pages to Word", href: "/pages-to-word" },
-      { label: "Numbers to Excel", href: "/numbers-to-excel" },
-      { label: "Keynote to PDF", href: "/keynote-to-pdf" }
+      { label: "PDF to Word", href: "/pdf-to-word" },
+      { label: "PDF to Excel", href: "/pdf-to-excel" },
+      { label: "PDF to PowerPoint", href: "/pdf-to-powerpoint" },
+      { label: "EPUB to PDF", href: "/epub-to-pdf" },
+      { label: "PDF to EPUB", href: "/pdf-to-epub" }
     ]
   },
   {
@@ -132,6 +134,7 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
       { label: "OGG to MP3", href: "/ogg-to-mp3" },
       { label: "WAV to MP3", href: "/wav-to-mp3" },
       { label: "MP4 to WAV", href: "/mp4-to-wav" },
+      { label: "Video to MP3", href: "/video-to-mp3" },
       { label: "Boost Volume", href: "/boost-audio-volume" },
       { label: "Trim Audio", href: "/trim-audio" },
       { label: "Merge Audio", href: "/merge-audio" }
@@ -145,11 +148,7 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     links: [
       { label: "Compress Video", href: "/compress-video" },
       { label: "Convert Video", href: "/convert-video" },
-      { label: "AVI to MP4", href: "/avi-to-mp4" },
-      { label: "WebM to MP4", href: "/webm-to-mp4" },
-      { label: "WMV to MP4", href: "/wmv-to-mp4" },
       { label: "MOV to MP4", href: "/mov-to-mp4" },
-      { label: "MKV to MP4", href: "/mkv-to-mp4" },
       { label: "Change Speed", href: "/change-video-speed" },
       { label: "Rotate Video", href: "/rotate-video" },
       { label: "Video to GIF", href: "/video-to-gif" },
@@ -161,12 +160,9 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     id: "archive-tools",
     label: "ARCHIVE & UTILITIES",
     compactLabel: "ARCHIVE",
-    accessibleLabel: "ZIP, RAR, 7Z extraction, creation, TAR conversion, and privacy metadata stripping",
+    accessibleLabel: "ZIP extraction, creation, TAR conversion, and privacy metadata stripping",
     links: [
       { label: "Extract ZIP", href: "/extract-zip" },
-      { label: "Extract RAR", href: "/extract-rar" },
-      { label: "RAR to ZIP", href: "/rar-to-zip" },
-      { label: "7Z to ZIP", href: "/7z-to-zip" },
       { label: "Create ZIP", href: "/create-zip" },
       { label: "TAR to ZIP", href: "/tar-to-zip" },
       { label: "Strip EXIF", href: "/strip-exif" }
@@ -176,11 +172,9 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     id: "cad-tools",
     label: "CAD & VECTOR TOOLS",
     compactLabel: "CAD",
-    accessibleLabel: "AutoCAD DWG, DXF, PostScript EPS, PSD, and Adobe Illustrator AI conversion tools",
+    accessibleLabel: "AutoCAD DXF, PostScript EPS, PSD, and Adobe Illustrator AI conversion tools",
     links: [
-      { label: "DWG to PDF", href: "/dwg-to-pdf" },
       { label: "DXF to PDF", href: "/dxf-to-pdf" },
-      { label: "DWG to DXF", href: "/dwg-to-dxf" },
       { label: "EPS to PDF", href: "/eps-to-pdf" },
       { label: "EPS to PNG", href: "/eps-to-png" },
       { label: "PSD to PNG", href: "/psd-to-png" },

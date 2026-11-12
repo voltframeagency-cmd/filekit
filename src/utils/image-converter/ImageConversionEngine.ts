@@ -77,6 +77,12 @@ export class ImageConversionEngine {
         bitmap.close();
         const { IcoEncoder } = await import("./IcoEncoder");
         outBuffer = IcoEncoder.encode(subImages);
+      } else if (targetMime === "image/bmp") {
+        bitmap.close();
+        const { BmpEncoder } = await import("./BmpEncoder");
+        const imgData = ctx.getImageData(0, 0, outWidth, outHeight);
+        const bmpBytes = BmpEncoder.encode(imgData);
+        outBuffer = bmpBytes.buffer as ArrayBuffer;
       } else {
         bitmap.close();
         const outBlob = await canvas.convertToBlob({ type: targetMime, quality: targetQuality });
@@ -107,6 +113,8 @@ export class ImageConversionEngine {
       } else {
         ctx.clearRect(0, 0, outWidth, outHeight);
       }
+
+      ctx.drawImage(img, 0, 0, outWidth, outHeight);
 
       if (targetMime === "image/x-icon") {
         const icoSizes = [16, 32, 48, 64];

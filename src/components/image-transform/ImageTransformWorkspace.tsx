@@ -137,9 +137,10 @@ export const ImageTransformWorkspace: React.FC<ImageTransformWorkspaceProps> = (
           reader.readAsDataURL(file);
         });
 
-        const dims = await new Promise<{ width: number; height: number }>((resolve) => {
+        const dims = await new Promise<{ width: number; height: number }>((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+          img.onerror = () => reject(new Error("UNSUPPORTED_OR_CORRUPTED_IMAGE: Could not decode image."));
           img.src = dataUrl;
         });
 
@@ -452,6 +453,11 @@ export const ImageTransformWorkspace: React.FC<ImageTransformWorkspaceProps> = (
               {tr.selectSubtitle}
             </p>
           </div>
+          {errorMessage && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-xs max-w-md">
+              {errorMessage}
+            </div>
+          )}
           <label className="cursor-pointer bg-fk-primary hover:bg-fk-primary/90 text-white font-semibold px-6 py-3 rounded-xl transition-all shadow-lg hover:shadow-fk-primary/20">
             {tr.chooseFile}
             <input

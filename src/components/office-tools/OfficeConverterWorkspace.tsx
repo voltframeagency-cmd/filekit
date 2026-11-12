@@ -43,6 +43,18 @@ export const OfficeConverterWorkspace: React.FC<OfficeConverterWorkspaceProps> =
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const allowedExts = acceptedExtensions
+      .split(",")
+      .map((s) => s.trim().toLowerCase())
+      .filter((s) => s.startsWith("."));
+    const lowerName = file.name.toLowerCase();
+    if (allowedExts.length > 0 && !allowedExts.some((ext) => lowerName.endsWith(ext))) {
+      setErrorMessage(`Unsupported file format. Expected: ${allowedExts.join(", ")}`);
+      setResult(null);
+      setSourceFile(null);
+      return;
+    }
+
     setErrorMessage(null);
     setResult(null);
     setSourceFile(file);
@@ -65,6 +77,7 @@ export const OfficeConverterWorkspace: React.FC<OfficeConverterWorkspaceProps> =
     setErrorMessage(null);
     setProgressStage(tr.connecting);
 
+    const startTime = performance.now();
     try {
       const formData = new FormData();
       formData.append("file", sourceFile);
@@ -82,18 +95,31 @@ export const OfficeConverterWorkspace: React.FC<OfficeConverterWorkspaceProps> =
       }
 
       setProgressStage(tr.verifying);
-      const data = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || tr.convertFailed);
+      const contentType = response.headers.get("content-type") || "";
+      if (contentType.includes("application/pdf") || contentType.includes("application/octet-stream")) {
+        const pdfBlob = await response.blob();
+        if (pdfBlob.size < 8) {
+          throw new Error(tr.convertFailed);
+        }
+        const blobUrl = URL.createObjectURL(pdfBlob);
+        setResult({
+          downloadUrl: blobUrl,
+          outputSizeBytes: pdfBlob.size,
+          durationMs: Math.max(1, Math.round(performance.now() - startTime)),
+          fileName: sourceFile.name.replace(/\.[^/.]+$/, ".pdf"),
+        });
+      } else {
+        const data = await response.json();
+        if (!data.success) {
+          throw new Error(data.error || tr.convertFailed);
+        }
+        setResult({
+          downloadUrl: data.downloadSignedUrl,
+          outputSizeBytes: data.outputSizeBytes,
+          durationMs: data.executionDurationMs,
+          fileName: sourceFile.name.replace(/\.[^/.]+$/, ".pdf"),
+        });
       }
-
-      setResult({
-        downloadUrl: data.downloadSignedUrl,
-        outputSizeBytes: data.outputSizeBytes,
-        durationMs: data.executionDurationMs,
-        fileName: sourceFile.name.replace(/\.[^/.]+$/, ".pdf"),
-      });
     } catch (err: any) {
       setErrorMessage(err?.message || tr.unexpectedError);
     } finally {
@@ -105,7 +131,13 @@ export const OfficeConverterWorkspace: React.FC<OfficeConverterWorkspaceProps> =
   const handleDownload = () => {
     if (!result) return;
     const a = document.createElement("a");
-    a.href = result.downloadUrl.startsWith("http") ? result.downloadUrl : "#";
+    a.href =
+      result.downloadUrl.startsWith("http") ||
+      result.downloadUrl.startsWith("blob:") ||
+      result.downloadUrl.startsWith("data:") ||
+      result.downloadUrl.startsWith("/")
+        ? result.downloadUrl
+        : "#";
     a.download = result.fileName;
     document.body.appendChild(a);
     a.click();

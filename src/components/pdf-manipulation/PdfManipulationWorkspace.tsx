@@ -79,7 +79,13 @@ export const PdfManipulationWorkspace: React.FC<PdfManipulationWorkspaceProps> =
 
     try {
       const buffer = await file.arrayBuffer();
-      setPdfBytes(new Uint8Array(buffer));
+      const bytes = new Uint8Array(buffer);
+      const check = PdfManipulationEngine.validatePdfIntegrity(bytes);
+      if (!check.isValid || check.isEncrypted) {
+        setErrorMessage(check.error || "Invalid or corrupted PDF document.");
+        return;
+      }
+      setPdfBytes(bytes);
       setSourceFile(file);
     } catch (err: any) {
       setErrorMessage(err?.message || "Failed to read PDF document.");
@@ -196,6 +202,11 @@ export const PdfManipulationWorkspace: React.FC<PdfManipulationWorkspaceProps> =
               ? isTaiwan ? "完全在您的裝置瀏覽器沙箱中處理。您的資料絕不會離開電腦。" : "完全在您的设备浏览器沙箱中处理。您的数据绝不会离开电脑。"
               : isKorean ? "기기의 브라우저 내에서 100% 안전하게 처리됩니다. 파일이 외부 서버로 전송되지 않습니다." : isJapanese ? "お使いのデバイス上のブラウザ内で100%安全に処理されます。ファイルが外部に送信されることはありません。" : isFilipino ? "Ganap na pinoproseso sa iyong device sa loob ng sandbox ng browser. Hindi kailanman umaalis ang iyong data sa computer." : isVietnamese ? "Xử lý hoàn toàn trên thiết bị của bạn trong môi trường cách ly của trình duyệt. Dữ liệu của bạn không bao giờ rời khỏi máy tính." : isThai ? "ประมวลผลทั้งหมดบนอุปกรณ์ของคุณภายในเบราว์เซอร์ ไฟล์ของคุณจะไม่ถูกอัปโหลด" : isMalay ? "Diproses sepenuhnya pada peranti anda dalam kotak pasir pelayar. Data anda tidak pernah meninggalkan komputer anda." : isFinnish ? "Käsitellään paikallisesti selaimessasi ilman palvelimelle lataamista." : isNorwegian ? "Behandles lokalt i nettleseren din uten opplasting." : isDanish ? "Behandles lokalt i din browser uden upload." : isSwedish ? "Bearbetas lokalt i din webbläsare utan uppladdning." : "Processes entirely on your device inside your browser sandbox. Your data never leaves your computer."}
           </p>
+          {errorMessage && (
+            <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-xs max-w-md">
+              {errorMessage}
+            </div>
+          )}
           <label className="mt-4 bg-fk-primary hover:bg-fk-primary/90 text-white font-bold px-6 py-3 rounded-xl cursor-pointer transition shadow-lg shadow-fk-primary/25">
             {isChinese
               ? isTaiwan ? "選擇 PDF 文件" : "选择 PDF 文件"

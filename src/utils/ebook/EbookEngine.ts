@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { ArchiveEngine } from "../archive/ArchiveEngine";
+import { PdfManipulationEngine } from "../pdf-manipulation/PdfManipulationEngine";
 
 export interface EbookMetadata {
   title: string;
@@ -192,19 +193,51 @@ export class EbookEngine {
   }
 
   /**
-   * Converts a PDF into a standard responsive EPUB 3.0 package.
+   * Converts a PDF into a standard responsive EPUB 3.0 package preserving extracted PDF text.
    */
   static async pdfToEpub(pdfBytes: Uint8Array, title: string = "Converted E-Book"): Promise<Uint8Array> {
+    const check = PdfManipulationEngine.validatePdfIntegrity(pdfBytes);
+    if (!check.isValid || check.isEncrypted) {
+      throw new Error(check.error || "Invalid or encrypted PDF file.");
+    }
+
     const srcDoc = await PDFDocument.load(pdfBytes, { ignoreEncryption: true });
     const pageCount = srcDoc.getPageCount();
+    let pageTexts: string[] = [];
+    try {
+      const extracted = await PdfManipulationEngine.extractPdfText(pdfBytes);
+      pageTexts = extracted.pageTexts;
+    } catch {
+      pageTexts = [];
+    }
 
+    const escapeHtml = (s: string) =>
+      s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const bodyParagraphs =
+      pageTexts.length > 0 && pageTexts.some((t) => t.trim().length > 0)
+        ? pageTexts
+            .map(
+              (t, idx) =>
+                `<section id="page-${idx + 1}"><h2>Page ${idx + 1}</h2><p>${escapeHtml(
+                  t.trim() || `[Page ${idx + 1}]`
+                )}</p></section>`
+            )
+            .join("\n  ")
+        : `<p>Converted from PDF with ${pageCount} pages using FileKit E-Book Engine.</p>`;
+
+    const safeTitle = escapeHtml(title);
     const chapterHtml = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
-<head><title>${title}</title><meta charset="utf-8"/></head>
+<head><title>${safeTitle}</title><meta charset="utf-8"/></head>
 <body>
-  <h1>${title}</h1>
-  <p>Converted from PDF with ${pageCount} pages using FileKit E-Book Engine.</p>
+  <h1>${safeTitle}</h1>
+  ${bodyParagraphs}
 </body>
 </html>`;
 
@@ -219,7 +252,7 @@ export class EbookEngine {
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="pub-id">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="pub-id">urn:uuid:filekit-epub-${Date.now()}</dc:identifier>
-    <dc:title>${title}</dc:title>
+    <dc:title>${safeTitle}</dc:title>
     <dc:language>en</dc:language>
   </metadata>
   <manifest>

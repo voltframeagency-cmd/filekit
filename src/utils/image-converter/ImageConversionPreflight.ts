@@ -34,6 +34,18 @@ export class ImageConversionPreflight {
       mimeType = "image/webp";
     } else if (bytes.length >= 4 && bytes[0] === 0x00 && bytes[1] === 0x00 && bytes[2] === 0x01 && bytes[3] === 0x00) {
       mimeType = "image/x-icon";
+    } else if (bytes.length >= 14 && bytes[0] === 0x42 && bytes[1] === 0x4d) {
+      mimeType = "image/bmp";
+    } else if (
+      bytes.length >= 6 &&
+      bytes[0] === 0x47 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x38 &&
+      (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+      bytes[5] === 0x61
+    ) {
+      mimeType = "image/gif";
     } else if (
       bytes.length >= 12 &&
       bytes[4] === 0x66 &&

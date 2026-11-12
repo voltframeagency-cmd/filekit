@@ -37,21 +37,41 @@ export function PrivacyWorkspace({ title, description, embedded = true, language
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     if (outputUrl) URL.revokeObjectURL(outputUrl);
 
-    setFile(selectedFile);
     setError(null);
     setOutputBlob(null);
     setOutputUrl(null);
     setLoading(true);
 
     try {
+      const buf = new Uint8Array(await selectedFile.arrayBuffer());
+      const isJpeg = buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+      const isPng = buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+      const isWebp =
+        buf.length >= 12 &&
+        buf[0] === 0x52 &&
+        buf[1] === 0x49 &&
+        buf[2] === 0x46 &&
+        buf[3] === 0x46 &&
+        buf[8] === 0x57 &&
+        buf[9] === 0x45 &&
+        buf[10] === 0x42 &&
+        buf[11] === 0x50;
+
+      if (!isJpeg && !isPng && !isWebp) {
+        setFile(null);
+        setError("Unsupported or corrupted image file. Please select a valid JPEG, PNG, or WebP photo.");
+        return;
+      }
+
       const url = URL.createObjectURL(selectedFile);
       setPreviewUrl(url);
+      setFile(selectedFile);
 
-      const buf = new Uint8Array(await selectedFile.arrayBuffer());
       const detected = MetadataEngine.inspectMetadata(buf);
       setMetadata(detected);
     } catch (err) {
       console.error(err);
+      setFile(null);
       setError(tr.errorInspect);
     } finally {
       setLoading(false);
@@ -119,17 +139,37 @@ export function PrivacyWorkspace({ title, description, embedded = true, language
           <span className="text-xs text-slate-400 mt-1 block">
             {tr.supportsNotice}
           </span>
+          {error && (
+            <div className="mt-3 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-fk-md">
+              {error}
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex flex-col gap-6">
           {/* File & Privacy Audit Card */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-fk-lg border border-slate-200">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                {tr.fileDetails}
-              </span>
-              <span className="text-sm font-semibold text-slate-800 block truncate">{file.name}</span>
-              <span className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                  {tr.fileDetails}
+                </span>
+                <span className="text-sm font-semibold text-slate-800 block truncate">{file.name}</span>
+                <span className="text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFile(null);
+                  setMetadata(null);
+                  setOutputBlob(null);
+                  setOutputUrl(null);
+                  setError(null);
+                }}
+                className="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded border border-slate-300 bg-white"
+              >
+                Change Photo
+              </button>
             </div>
 
             <div>

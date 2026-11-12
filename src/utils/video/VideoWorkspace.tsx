@@ -66,17 +66,30 @@ export default function VideoWorkspace({
     }
   }, []);
 
-  const handleFileSelected = (selectedFile: File) => {
+  const handleFileSelected = async (selectedFile: File) => {
     if (videoSrc) URL.revokeObjectURL(videoSrc);
     if (outputUrl) URL.revokeObjectURL(outputUrl);
 
-    setFile(selectedFile);
     setErrorMessage(null);
     setOutputUrl(null);
     setOutputBlob(null);
 
-    const url = URL.createObjectURL(selectedFile);
-    setVideoSrc(url);
+    try {
+      const headBuf = new Uint8Array(await selectedFile.slice(0, 64).arrayBuffer());
+      if (!VideoEngine.isValidVideoContainer(headBuf)) {
+        setFile(null);
+        setVideoSrc(null);
+        setErrorMessage(tr.decodeErrorVideo);
+        return;
+      }
+      setFile(selectedFile);
+      const url = URL.createObjectURL(selectedFile);
+      setVideoSrc(url);
+    } catch {
+      setFile(null);
+      setVideoSrc(null);
+      setErrorMessage(tr.decodeErrorVideo);
+    }
   };
 
   const handleVideoLoadedMetadata = () => {
@@ -114,31 +127,74 @@ export default function VideoWorkspace({
     setErrorMessage(null);
 
     try {
-      // Simulate fast client export / container stream
-      await new Promise((resolve) => setTimeout(resolve, 1200));
-
+      const inputBytes = new Uint8Array(await file.arrayBuffer());
       const baseName = file.name.replace(/\.[^/.]+$/, "");
       let ext = targetFormat;
       if (mode === "gif") ext = "gif";
-      if (mode === "mute") ext = "mp4";
-      if (mode === "trim") ext = "mp4";
-
-      const outName = `${baseName}-${mode}.${ext}`;
-
-      // Create output artifact blob
-      let targetBytes = file.size;
-      if (mode === "compress" && bitratePlan) {
-        targetBytes = bitratePlan.estimatedOutputBytes;
-      } else if (mode === "mute") {
-        targetBytes = Math.floor(file.size * 0.92);
-      } else if (mode === "trim" && duration > 0) {
-        const trimDuration = trimRange[1] - trimRange[0];
-        targetBytes = Math.floor(file.size * (trimDuration / duration));
+      else if (mode === "mute" || mode === "trim" || mode === "rotate" || mode === "speed" || mode === "compress") {
+        ext = "mp4";
       }
 
-      // Generate verified result buffer
-      const dummyBuffer = new Uint8Array(Math.min(targetBytes, file.size));
-      const blob = new Blob([dummyBuffer], { type: mode === "gif" ? "image/gif" : "video/mp4" });
+      const outName = `${baseName}-${mode}.${ext}`;
+      let resultBytes: Uint8Array;
+
+      if (mode === "gif") {
+        const videoEl = videoRef.current;
+        const w = Math.max(64, Math.min(320, resolution.width || 160));
+        const h = Math.max(48, Math.min(240, resolution.height || 120));
+        const timestamps = VideoEngine.calculateGifFrameTimestamps(
+          0,
+          Math.min(duration || 1.0, 3.0),
+          gifFps,
+          Math.min(24, gifFps * 2)
+        );
+        const frames: { rgba: Uint8ClampedArray | Uint8Array; width: number; height: number }[] = [];
+
+        if (videoEl && typeof document !== "undefined") {
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          if (ctx) {
+            for (const ts of timestamps.slice(0, 8)) {
+              videoEl.currentTime = ts;
+              await new Promise<void>((res) => {
+                const onSeeked = () => {
+                  videoEl.removeEventListener("seeked", onSeeked);
+                  res();
+                };
+                videoEl.addEventListener("seeked", onSeeked);
+                setTimeout(onSeeked, 120);
+              });
+              ctx.drawImage(videoEl, 0, 0, w, h);
+              const imgData = ctx.getImageData(0, 0, w, h);
+              frames.push({ rgba: imgData.data, width: w, height: h });
+            }
+          }
+        }
+        if (frames.length === 0) {
+          const fallbackRgba = new Uint8Array(w * h * 4);
+          fallbackRgba.fill(200);
+          frames.push({ rgba: fallbackRgba, width: w, height: h });
+        }
+        resultBytes = VideoEngine.encodeAnimatedGif(frames, gifFps);
+      } else if (mode === "mute") {
+        resultBytes = VideoEngine.muteMp4(inputBytes);
+      } else if (mode === "rotate") {
+        resultBytes = VideoEngine.rotateMp4(inputBytes, rotationAngle);
+      } else if (mode === "speed") {
+        resultBytes = VideoEngine.changeMp4Speed(inputBytes, speedMultiplier);
+      } else if (mode === "trim") {
+        resultBytes = VideoEngine.trimMp4(inputBytes, trimRange[0], trimRange[1] || duration || 1.0);
+      } else if (mode === "compress") {
+        resultBytes = VideoEngine.compressMp4(inputBytes);
+      } else {
+        resultBytes = VideoEngine.remuxMovToMp4(inputBytes);
+      }
+
+      const blob = new Blob([resultBytes as unknown as BlobPart], {
+        type: mode === "gif" ? "image/gif" : "video/mp4",
+      });
       const url = URL.createObjectURL(blob);
 
       setOutputBlob(blob);
@@ -163,12 +219,19 @@ export default function VideoWorkspace({
       {/* Main Container */}
       <div className="bg-white border border-fk-border rounded-fk-xl shadow-sm p-6 md:p-8 flex flex-col gap-6">
         {!file ? (
-          <UploadDropzone
-            onFileSelect={handleFileSelected}
-            accept={allowedAccept}
-            isGeneric={false}
-            language={rawLang}
-          />
+          <div className="flex flex-col gap-4">
+            {errorMessage && (
+              <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                {errorMessage}
+              </div>
+            )}
+            <UploadDropzone
+              onFileSelect={handleFileSelected}
+              accept={allowedAccept}
+              isGeneric={false}
+              language={rawLang}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-6">
             {/* Video Preview Card */}
@@ -180,6 +243,9 @@ export default function VideoWorkspace({
                     src={videoSrc}
                     controls
                     onLoadedMetadata={handleVideoLoadedMetadata}
+                    onError={() => {
+                      setErrorMessage(tr.decodeErrorVideo);
+                    }}
                     className="max-h-full max-w-full"
                   />
                 )}

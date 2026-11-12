@@ -203,6 +203,34 @@ export default function JobPassPaywallCard({
             </div>
           )}
         </div>
+
+        {/* Pass-Recovery Guidance, Refund Policy & Support Channel */}
+        <div
+          id="support"
+          data-testid="job-pass-support-section"
+          className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5 text-xs text-slate-600 dark:text-slate-400"
+        >
+          <div className="font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider text-[11px]">
+            Pass Recovery, Refunds & Customer Support
+          </div>
+          <p>
+            <strong>Pass Recovery:</strong> Your 7-day Job Pass is stored locally in your browser. If you switch browsers, clear site data, or close the checkout tab early, click <em>Restore your pass</em> above and enter the Checkout Session ID (<code className="px-1 py-0.5 bg-slate-100 dark:bg-slate-800 rounded">cs_...</code>) from your confirmation URL or receipt.
+          </p>
+          <p>
+            <strong>Refund Policy:</strong> Every €4.90 Job Pass is a one-time purchase (never a recurring subscription). If a server conversion fails or you are unsatisfied within 7 days of purchase, request a full refund—your pass is automatically deactivated upon refund processing.
+          </p>
+          <p>
+            <strong>Support Channel:</strong> Need help recovering a pass or requesting a refund? Contact{' '}
+            <a
+              href="mailto:support@filekit.co?subject=FileKit%20Job%20Pass%20Support"
+              data-testid="job-pass-support-email"
+              className="text-blue-600 dark:text-blue-400 font-semibold hover:underline"
+            >
+              support@filekit.co
+            </a>{' '}
+            with your Stripe receipt or session ID.
+          </p>
+        </div>
       </div>
     </div>
   );

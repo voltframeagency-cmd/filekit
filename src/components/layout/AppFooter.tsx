@@ -23,6 +23,10 @@ export default function AppFooter() {
             {t("nav.pricing") || "Pricing"}
           </Link>
           <span className="text-blue-300/50">·</span>
+          <Link href={`${basePrefix}/pricing#support`} className="hover:text-white transition-colors duration-150">
+            Support & Refunds
+          </Link>
+          <span className="text-blue-300/50">·</span>
           <Link href={`${basePrefix}/#all-tools`} className="hover:text-white transition-colors duration-150">
             {t("nav.allTools") || "All Tools"}
           </Link>

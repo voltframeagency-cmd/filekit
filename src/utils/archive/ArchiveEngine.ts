@@ -1,3 +1,5 @@
+import pako from "pako";
+
 export interface ArchiveEntry {
   name: string;
   size: number;
@@ -150,17 +152,26 @@ export class ArchiveEngine {
    * Protected against Zip Slip path traversal and memory decompression exhaustion.
    */
   static extractZip(zipBytes: Uint8Array): ArchiveEntry[] {
+    if (!zipBytes || zipBytes.length < 22) {
+      throw new Error("UNSUPPORTED_ARCHIVE_FORMAT: File is too small to be a valid ZIP archive.");
+    }
     const view = new DataView(zipBytes.buffer, zipBytes.byteOffset, zipBytes.byteLength);
+    const firstSig = view.getUint32(0, true);
+    if (firstSig !== 0x04034b50 && firstSig !== 0x06054b50) {
+      throw new Error("UNSUPPORTED_ARCHIVE_FORMAT: Missing PKZIP header signature.");
+    }
+
     const entries: ArchiveEntry[] = [];
     let offset = 0;
     let totalExtractedBytes = 0;
 
-    while (offset < zipBytes.length - 30) {
+    while (offset <= zipBytes.length - 30) {
       const sig = view.getUint32(offset, true);
       if (sig !== 0x04034b50) {
         break; // Reached end of local headers or central directory
       }
 
+      const compressionMethod = view.getUint16(offset + 8, true);
       const compressedSize = view.getUint32(offset + 18, true);
       const uncompressedSize = view.getUint32(offset + 22, true);
       const nameLen = view.getUint16(offset + 26, true);
@@ -181,10 +192,19 @@ export class ArchiveEngine {
 
       if (dataEnd <= zipBytes.length) {
         const rawData = zipBytes.subarray(dataStart, dataEnd);
+        let payload: Uint8Array;
+        if (compressionMethod === 0) {
+          payload = new Uint8Array(rawData);
+        } else if (compressionMethod === 8) {
+          payload = pako.inflateRaw(rawData);
+        } else {
+          throw new Error(`UNSUPPORTED_ZIP_COMPRESSION: Compression method ${compressionMethod} is not supported.`);
+        }
+
         entries.push({
           name: safeName,
-          size: uncompressedSize,
-          data: new Uint8Array(rawData),
+          size: payload.byteLength,
+          data: payload,
           isDirectory: rawName.endsWith("/") || rawName.endsWith("\\"),
         });
       }
@@ -200,6 +220,9 @@ export class ArchiveEngine {
    * Protected against path traversal and memory overflow.
    */
   static extractTar(tarBytes: Uint8Array): ArchiveEntry[] {
+    if (!tarBytes || tarBytes.length < 512) {
+      throw new Error("UNSUPPORTED_ARCHIVE_FORMAT: File is too small to be a valid TAR archive.");
+    }
     const entries: ArchiveEntry[] = [];
     let offset = 0;
     let totalExtractedBytes = 0;
@@ -221,12 +244,21 @@ export class ArchiveEngine {
       let nameEnd = 0;
       while (nameEnd < 100 && block[nameEnd] !== 0) nameEnd++;
       const rawName = new TextDecoder().decode(block.subarray(0, nameEnd));
+      if (!rawName || /[\x00-\x1F]/.test(rawName)) {
+        if (entries.length === 0) {
+          throw new Error("UNSUPPORTED_ARCHIVE_FORMAT: Invalid POSIX TAR header.");
+        }
+        break;
+      }
       const safeName = this.sanitizeEntryName(rawName);
 
       // File size: 12 bytes octal string at offset 124
       let sizeEnd = 124;
       while (sizeEnd < 136 && block[sizeEnd] !== 0 && block[sizeEnd] !== 0x20) sizeEnd++;
       const sizeOctalStr = new TextDecoder().decode(block.subarray(124, sizeEnd)).trim();
+      if (sizeOctalStr && !/^[0-7]+$/.test(sizeOctalStr)) {
+        throw new Error("UNSUPPORTED_ARCHIVE_FORMAT: Invalid octal size field in TAR header.");
+      }
       const size = parseInt(sizeOctalStr, 8) || 0;
 
       totalExtractedBytes += size;

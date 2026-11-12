@@ -6,7 +6,7 @@ import { SupportedLocale, resolveDictionaryEntry } from "@/config/i18n/locales";
 import { GATED_NOTICE_I18N, GatedNoticeI18n } from "./gatedNoticeTranslations";
 
 export interface GatedToolNoticeProps {
-  reasonKey: "woff2" | "mobi" | "azw3";
+  reasonKey: "woff2" | "mobi" | "azw3" | "generic";
   formatTitle: string;
   language?: string;
 }
@@ -20,7 +20,20 @@ export default function GatedToolNotice({
     GATED_NOTICE_I18N,
     language as SupportedLocale
   );
-  const tr: GatedNoticeI18n = dict[reasonKey] || dict.woff2 || GATED_NOTICE_I18N.en[reasonKey];
+  const baseTr: GatedNoticeI18n =
+    reasonKey !== "generic" && dict[reasonKey]
+      ? dict[reasonKey]
+      : dict.woff2 || GATED_NOTICE_I18N.en.woff2;
+
+  const tr: GatedNoticeI18n =
+    reasonKey === "generic"
+      ? {
+          ...baseTr,
+          title: `${formatTitle} — Temporarily Gated`,
+          reason: `${formatTitle} requires specialized native codecs or proprietary container parsers that are currently gated to prevent unverified or incomplete output files.`,
+          alternative: "Explore our verified PDF, Image, Office, Archive, Audio, and Video tools.",
+        }
+      : baseTr;
 
   const basePrefix = language && language !== "en" ? `/${language}` : "";
 

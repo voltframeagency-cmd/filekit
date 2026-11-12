@@ -68,7 +68,7 @@ export default function ToolGrid() {
       id: "pdf-to-word",
       nameKey: "tool.pdfToWord.title",
       descKey: "tool.pdfToWord.desc",
-      route: "#",
+      route: "/pdf-to-word",
       assetName: "pdf-to-word",
       iconBg: "bg-blue-50 dark:bg-blue-950/20",
       iconColor: "text-blue-600 dark:text-blue-400",

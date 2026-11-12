@@ -14,7 +14,6 @@ async function runCatalogTests() {
   if (!catalogSitemapRoutes.includes("/pdf-to-image")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-image");
   if (!catalogSitemapRoutes.includes("/image-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /image-to-pdf");
   if (!catalogSitemapRoutes.includes("/word-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /word-to-pdf");
-  if (!catalogSitemapRoutes.includes("/ocr-pdf")) throw new Error("Indexable route missing from catalog sitemap: /ocr-pdf");
   if (!catalogSitemapRoutes.includes("/pdf-to-word")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-word");
   if (!catalogSitemapRoutes.includes("/pdf-to-excel")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-excel");
   if (!catalogSitemapRoutes.includes("/pdf-to-powerpoint")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-powerpoint");
@@ -61,7 +60,12 @@ async function runCatalogTests() {
   if (!catalogSitemapRoutes.includes("/epub-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /epub-to-pdf");
   if (!catalogSitemapRoutes.includes("/pdf-to-epub")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-epub");
   if (!catalogSitemapRoutes.includes("/mov-to-mp4")) throw new Error("Indexable route missing from catalog sitemap: /mov-to-mp4");
-  if (!catalogSitemapRoutes.includes("/mkv-to-mp4")) throw new Error("Indexable route missing from catalog sitemap: /mkv-to-mp4");
+  if (!catalogSitemapRoutes.includes("/dxf-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /dxf-to-pdf");
+  if (!catalogSitemapRoutes.includes("/eps-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /eps-to-pdf");
+  if (!catalogSitemapRoutes.includes("/psd-to-png")) throw new Error("Indexable route missing from catalog sitemap: /psd-to-png");
+  if (!catalogSitemapRoutes.includes("/ai-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /ai-to-pdf");
+  if (!catalogSitemapRoutes.includes("/srt-to-vtt")) throw new Error("Indexable route missing from catalog sitemap: /srt-to-vtt");
+  if (!catalogSitemapRoutes.includes("/vtt-to-srt")) throw new Error("Indexable route missing from catalog sitemap: /vtt-to-srt");
   if (!catalogSitemapRoutes.includes("/change-video-speed")) throw new Error("Indexable route missing from catalog sitemap: /change-video-speed");
   if (!catalogSitemapRoutes.includes("/rotate-video")) throw new Error("Indexable route missing from catalog sitemap: /rotate-video");
   if (!catalogSitemapRoutes.includes("/wav-to-mp3")) throw new Error("Indexable route missing from catalog sitemap: /wav-to-mp3");
@@ -72,6 +76,12 @@ async function runCatalogTests() {
   if (catalogSitemapRoutes.includes("/woff2-to-ttf")) throw new Error("Gated route incorrectly included in catalog sitemap: /woff2-to-ttf");
   if (catalogSitemapRoutes.includes("/mobi-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /mobi-to-pdf");
   if (catalogSitemapRoutes.includes("/azw3-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /azw3-to-pdf");
+  if (catalogSitemapRoutes.includes("/ocr-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /ocr-pdf");
+  if (catalogSitemapRoutes.includes("/mkv-to-mp4")) throw new Error("Gated route incorrectly included in catalog sitemap: /mkv-to-mp4");
+  if (catalogSitemapRoutes.includes("/rar-to-zip")) throw new Error("Gated route incorrectly included in catalog sitemap: /rar-to-zip");
+  if (catalogSitemapRoutes.includes("/dwg-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /dwg-to-pdf");
+  if (catalogSitemapRoutes.includes("/pages-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /pages-to-pdf");
+  if (catalogSitemapRoutes.includes("/heic-to-jpg")) throw new Error("Gated route incorrectly included in catalog sitemap: /heic-to-jpg");
 
   if (catalogSitemapRoutes.includes("/docx-to-pdf")) throw new Error("Unbuilt/alias route incorrectly included in catalog sitemap: /docx-to-pdf");
   if (catalogSitemapRoutes.includes("/pdf-to-jpeg")) throw new Error("REDIRECT_ALIAS route incorrectly included in catalog sitemap: /pdf-to-jpeg");

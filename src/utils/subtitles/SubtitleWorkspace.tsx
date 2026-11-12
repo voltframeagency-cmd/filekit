@@ -326,6 +326,12 @@ export default function SubtitleWorkspace({ mode, title, subtitle, embedded = tr
 
     try {
       const text = await selected.text();
+      if (!text.includes("-->")) {
+        setOutputText("");
+        setDownloadUrl(null);
+        setError(dict.error);
+        return;
+      }
       setInputText(text);
 
       let converted = "";

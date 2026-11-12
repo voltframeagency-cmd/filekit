@@ -41,6 +41,19 @@ export const IMAGE_CONVERSION_ROUTES: Record<string, ImageConversionRouteConfig>
     metaTitle: "Convert JPG to PNG Online — Free Local Image Converter | FileKit",
     metaDescription: "Convert JPG files to PNG format locally in your browser. Preserves visual details."
   },
+  "/jpeg-to-png": {
+    slug: "/jpeg-to-png",
+    mode: "FIXED_PAIR",
+    expectedInputFormat: "image/jpeg",
+    fixedOutputFormat: "image/png",
+    navigationLabel: "JPEG to PNG",
+    h1: "Convert JPEG to PNG",
+    supportingCopy: "Convert JPEG images to lossless PNG format locally in your browser memory.",
+    analyticsOperation: "jpeg_to_png",
+    jsonLdTitle: "FileKit Convert JPEG to PNG",
+    metaTitle: "Convert JPEG to PNG Online — Free Local Image Converter | FileKit",
+    metaDescription: "Convert JPEG files to PNG format locally in your browser. Preserves visual details."
+  },
   "/png-to-jpg": {
     slug: "/png-to-jpg",
     mode: "FIXED_PAIR",

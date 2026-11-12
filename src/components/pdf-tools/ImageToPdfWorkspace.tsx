@@ -69,12 +69,16 @@ export default function ImageToPdfWorkspace({ config }: ImageToPdfWorkspaceProps
     for (const file of addedFiles) {
       // Check mode restrictions
       if (config.mode === "FIXED_INPUT" && config.allowedMime) {
-        if (config.allowedMime === "image/jpeg" && !file.type.includes("jpeg") && !file.type.includes("jpg")) {
+        if (config.allowedMime === "image/jpeg" && !file.type.includes("jpeg") && !file.type.includes("jpg") && !/\.jpe?g$/i.test(file.name)) {
           setErrorMsg("UNSUPPORTED_INPUT_FORMAT: /jpg-to-pdf accepts JPEG files only.");
           continue;
         }
-        if (config.allowedMime === "image/png" && !file.type.includes("png")) {
+        if (config.allowedMime === "image/png" && !file.type.includes("png") && !/\.png$/i.test(file.name)) {
           setErrorMsg("UNSUPPORTED_INPUT_FORMAT: /png-to-pdf accepts PNG files only.");
+          continue;
+        }
+        if (config.allowedMime === "image/tiff" && !file.type.includes("tiff") && !file.type.includes("tif") && !/\.tiff?$/i.test(file.name)) {
+          setErrorMsg("UNSUPPORTED_INPUT_FORMAT: /tiff-to-pdf accepts TIFF files only.");
           continue;
         }
       }

@@ -7,7 +7,6 @@ import TrustPanel from "@/components/layout/TrustPanel";
 import { SupportedLocale, NON_DEFAULT_LOCALES, getLocaleDirection, normalizeLocale } from "@/config/i18n/locales";
 import { getLocalizedToolMeta, getHreflangLinks } from "@/utils/i18nHelper";
 import { PdfEditorRouteTarget } from "@/utils/pdf-editor/types";
-import dynamic from "next/dynamic";
 import { ImageTransformMode } from "@/utils/image-transform/types";
 
 // Workspaces
@@ -16,6 +15,9 @@ import { PdfPageEditorWorkspace } from "@/components/pdf-editor/PdfPageEditorWor
 import { PdfOverlayWorkspace } from "@/components/pdf-overlay/PdfOverlayWorkspace";
 import { OcrPdfWorkspace } from "@/components/ocr-tools/OcrPdfWorkspace";
 import { OfficeConverterWorkspace } from "@/components/office-tools/OfficeConverterWorkspace";
+import { ReverseOfficeWorkspace } from "@/components/office-tools/ReverseOfficeWorkspace";
+import { PdfManipulationWorkspace } from "@/components/pdf-manipulation/PdfManipulationWorkspace";
+import ImageToPdfWorkspace from "@/components/pdf-tools/ImageToPdfWorkspace";
 import { ArchiveWorkspace } from "@/utils/archive/ArchiveWorkspace";
 import { PrivacyWorkspace } from "@/utils/privacy/PrivacyWorkspace";
 import { FontWorkspace } from "@/utils/font/FontWorkspace";
@@ -40,6 +42,8 @@ import { buildCanonicalUrl } from "@/utils/siteUrl";
 import { PDF_COMPRESSION_ROUTES } from "@/config/pdfCompressionRoutes";
 import { PDF_TO_IMAGE_ROUTES } from "@/config/pdfToImageRoutes";
 import { IMAGE_CONVERSION_ROUTES } from "@/config/imageConversionRoutes";
+import { IMAGE_TO_PDF_ROUTES } from "@/config/imageToPdfRoutes";
+import { CONVERSION_CATALOG } from "@/config/conversionCatalog";
 import { getToolSeoContent } from "@/config/seo/toolFaqs";
 import { useLanguage } from "@/components/layout/LanguageContext";
 import * as PDFLib from "pdf-lib";
@@ -98,6 +102,25 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       );
     }
 
+    // -0.5 Gated / Planned Catalog Tools
+    const catalogEntry = CONVERSION_CATALOG[normSlug];
+    if (catalogEntry && catalogEntry.implementationStatus !== "PRODUCTION_FROZEN") {
+      const reasonKey = normSlug.includes("woff2")
+        ? "woff2"
+        : normSlug.includes("mobi")
+        ? "mobi"
+        : normSlug.includes("azw3")
+        ? "azw3"
+        : "generic";
+      return (
+        <GatedToolNotice
+          reasonKey={reasonKey}
+          formatTitle={meta.h1 || meta.title}
+          language={locale}
+        />
+      );
+    }
+
     // 0. PDF & Image Compression Tools
     if (PDF_COMPRESSION_ROUTES[normSlug]) {
       return (
@@ -108,7 +131,7 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       );
     }
 
-    // 0.02 PDF to Image Suite (pdf-to-jpg, pdf-to-png, pdf-to-image)
+    // 0.02 PDF to Image Suite (pdf-to-jpg, pdf-to-png, pdf-to-image, pdf-to-jpeg, pdf-to-picture)
     if (PDF_TO_IMAGE_ROUTES[normSlug]) {
       return (
         <PdfToImageWorkspace
@@ -117,18 +140,93 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       );
     }
 
-    if (normSlug.startsWith("/compress-image")) {
+    // 0.03 Image to PDF Suite (image-to-pdf, jpg-to-pdf, png-to-pdf, tiff-to-pdf)
+    if (IMAGE_TO_PDF_ROUTES[normSlug]) {
       return (
-        <ImageCompressionWorkspace initialMode="BALANCED" language={locale} />
+        <ImageToPdfWorkspace
+          config={IMAGE_TO_PDF_ROUTES[normSlug]}
+        />
       );
     }
 
-    // 0.05 Image Converter Suite (AVIF, HEIC, PNG, JPG, WebP, BMP, ICO)
+    if (normSlug.startsWith("/compress-image")) {
+      let initialMode: "BALANCED" | "TARGET_SIZE" = "BALANCED";
+      let initialTargetValue = "200";
+      let initialTargetUnit: "kb" | "mb" = "kb";
+      if (normSlug === "/compress-image-to-100kb") {
+        initialMode = "TARGET_SIZE";
+        initialTargetValue = "100";
+        initialTargetUnit = "kb";
+      } else if (normSlug === "/compress-image-to-200kb" || normSlug === "/compress-image-to-size") {
+        initialMode = "TARGET_SIZE";
+        initialTargetValue = "200";
+        initialTargetUnit = "kb";
+      } else if (normSlug === "/compress-image-to-500kb") {
+        initialMode = "TARGET_SIZE";
+        initialTargetValue = "500";
+        initialTargetUnit = "kb";
+      } else if (normSlug === "/compress-image-to-1mb") {
+        initialMode = "TARGET_SIZE";
+        initialTargetValue = "1";
+        initialTargetUnit = "mb";
+      }
+      return (
+        <ImageCompressionWorkspace
+          initialMode={initialMode}
+          initialTargetValue={initialTargetValue}
+          initialTargetUnit={initialTargetUnit}
+          language={locale}
+        />
+      );
+    }
+
+    // 0.05 Image Converter Suite (AVIF, PNG, JPG, JPEG, WebP, BMP, GIF, ICO)
     if (IMAGE_CONVERSION_ROUTES[normSlug]) {
       return (
         <ImageConverterWorkspace
           routeConfig={IMAGE_CONVERSION_ROUTES[normSlug]}
           language={locale}
+        />
+      );
+    }
+
+    // 0.06 PDF Content Extraction (Extract Images & PDF to Text)
+    if (normSlug === "/extract-images-from-pdf" || normSlug === "/pdf-to-text") {
+      return (
+        <PdfManipulationWorkspace
+          mode={normSlug === "/extract-images-from-pdf" ? "extract-images" : "pdf-to-text"}
+          toolTitle={meta.title}
+          toolSlug={normSlug}
+        />
+      );
+    }
+
+    // 0.07 PDF to Office Suite (PDF to Word, Excel, PowerPoint)
+    if (
+      normSlug === "/pdf-to-word" ||
+      normSlug === "/pdf-to-docx" ||
+      normSlug === "/pdf-to-excel" ||
+      normSlug === "/pdf-to-xlsx" ||
+      normSlug === "/pdf-to-xls" ||
+      normSlug === "/pdf-to-powerpoint" ||
+      normSlug === "/pdf-to-pptx"
+    ) {
+      const targetFormat =
+        normSlug === "/pdf-to-word" || normSlug === "/pdf-to-docx"
+          ? "docx"
+          : normSlug === "/pdf-to-excel" || normSlug === "/pdf-to-xlsx" || normSlug === "/pdf-to-xls"
+          ? "xlsx"
+          : "pptx";
+      const targetName =
+        targetFormat === "docx" ? "Word (.docx)" : targetFormat === "xlsx" ? "Excel (.xlsx)" : "PowerPoint (.pptx)";
+      return (
+        <ReverseOfficeWorkspace
+          toolTitle={meta.title}
+          toolSlug={normSlug}
+          apiEndpoint={`/api/internal/convert/pdf-to-${targetFormat}`}
+          targetFormatExtension={`.${targetFormat}`}
+          targetFormatName={targetName}
+          targetFormatBadge={targetFormat.toUpperCase()}
         />
       );
     }
@@ -200,8 +298,7 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
     if (
       normSlug === "/ocr-pdf" ||
       normSlug === "/make-pdf-searchable" ||
-      normSlug === "/image-to-text" ||
-      normSlug === "/pdf-to-text"
+      normSlug === "/image-to-text"
     ) {
       const defaultMode = (normSlug === "/ocr-pdf" || normSlug === "/make-pdf-searchable")
         ? "searchable_pdf"
@@ -302,7 +399,7 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       );
     }
 
-    // 8. Audio Tools
+    // 8. Audio Tools (including video-to-mp3 and mp4-to-wav)
     if (
       normSlug === "/convert-audio" ||
       normSlug === "/compress-audio" ||
@@ -313,7 +410,8 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       normSlug === "/m4a-to-mp3" ||
       normSlug === "/flac-to-mp3" ||
       normSlug === "/ogg-to-mp3" ||
-      normSlug === "/mp4-to-wav"
+      normSlug === "/mp4-to-wav" ||
+      normSlug === "/video-to-mp3"
     ) {
       let audioMode: "convert" | "compress" | "trim" | "merge" | "boost" = "convert";
       if (normSlug === "/compress-audio") audioMode = "compress";
@@ -321,12 +419,23 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       else if (normSlug === "/merge-audio") audioMode = "merge";
       else if (normSlug === "/boost-audio-volume") audioMode = "boost";
 
+      const defaultTargetFormat: "wav" | "mp3" =
+        normSlug === "/wav-to-mp3" ||
+        normSlug === "/m4a-to-mp3" ||
+        normSlug === "/flac-to-mp3" ||
+        normSlug === "/ogg-to-mp3" ||
+        normSlug === "/video-to-mp3" ||
+        normSlug === "/compress-audio"
+          ? "mp3"
+          : "wav";
+
       return (
         <AudioWorkspace
           mode={audioMode}
           title={meta.title}
           subtitle={meta.description}
           language={locale}
+          defaultTargetFormat={defaultTargetFormat}
         />
       );
     }
@@ -336,7 +445,6 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       normSlug === "/convert-video" ||
       normSlug === "/compress-video" ||
       normSlug === "/video-to-gif" ||
-      normSlug === "/video-to-mp3" ||
       normSlug === "/trim-video" ||
       normSlug === "/mute-video" ||
       normSlug === "/mov-to-mp4" ||
@@ -414,7 +522,7 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       );
     }
 
-    // 12. Office, CAD & Universal Document Converter Fallback
+    // 12. Office Document Converter Fallback (Word, Excel, PowerPoint to PDF)
     const isWord = normSlug.includes("word") || normSlug.includes("docx") || normSlug.includes("doc");
     const isExcel = normSlug.includes("excel") || normSlug.includes("xlsx") || normSlug.includes("xls");
     const isCad = normSlug.includes("dwg") || normSlug.includes("dxf") || normSlug.includes("eps") || normSlug.includes("psd") || normSlug.includes("ai");

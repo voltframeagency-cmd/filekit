@@ -1,6 +1,7 @@
 import * as PDFLib from "pdf-lib";
 import { ImageToPdfOptions, ImageToPdfResult } from "./types";
 import { PageLayoutCalculator } from "./pageLayout";
+import { TiffDecoder } from "./TiffDecoder";
 
 export class ImageToPdfEngine {
   static async convert(options: ImageToPdfOptions): Promise<ImageToPdfResult> {
@@ -35,6 +36,9 @@ export class ImageToPdfEngine {
 
       if (item.mimeType === "image/jpeg") {
         embeddedImage = await pdfDoc.embedJpg(fileBuffer);
+      } else if (item.mimeType === "image/tiff") {
+        const { pngBytes } = TiffDecoder.decodeToPng(new Uint8Array(fileBuffer));
+        embeddedImage = await pdfDoc.embedPng(pngBytes);
       } else {
         embeddedImage = await pdfDoc.embedPng(fileBuffer);
       }

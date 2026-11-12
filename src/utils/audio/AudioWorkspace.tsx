@@ -13,6 +13,7 @@ export interface AudioWorkspaceProps {
   title: string;
   subtitle: string;
   allowedAccept?: string;
+  defaultTargetFormat?: "wav" | "mp3";
   language?: string;
 }
 
@@ -21,6 +22,7 @@ export default function AudioWorkspace({
   title,
   subtitle,
   allowedAccept = "audio/*,video/*",
+  defaultTargetFormat,
   language: propLang
 }: AudioWorkspaceProps) {
   const { language: ctxLang } = useLanguage();
@@ -43,7 +45,9 @@ export default function AudioWorkspace({
   // Settings
   const [gainFactor, setGainFactor] = useState<number>(1.5);
   const [targetBitrate, setTargetBitrate] = useState<number>(128); // kbps for compress
-  const [targetFormat, setTargetFormat] = useState<string>("wav"); // wav / mp3
+  const [targetFormat, setTargetFormat] = useState<string>(
+    defaultTargetFormat || (mode === "compress" || mode === "video-to-mp3" ? "mp3" : "wav")
+  ); // wav / mp3
   const [channelsMode, setChannelsMode] = useState<"stereo" | "mono">("stereo");
 
   // Output
@@ -291,13 +295,20 @@ export default function AudioWorkspace({
         );
       }
 
-      // Encode to WAV binary
-      const wavBytes = AudioEngine.encodeWav(finalBuffer);
-      const blob = new Blob([wavBytes as BlobPart], { type: "audio/wav" });
+      if (channelsMode === "mono") {
+        finalBuffer = AudioEngine.downmixToMono(finalBuffer, audioContextRef.current || undefined);
+      }
+
+      const useMp3 = mode === "compress" || mode === "video-to-mp3" || targetFormat === "mp3";
+      const encodedBytes = useMp3
+        ? AudioEngine.encodeMp3(finalBuffer, targetBitrate)
+        : AudioEngine.encodeWav(finalBuffer);
+      const mimeType = useMp3 ? "audio/mpeg" : "audio/wav";
+      const blob = new Blob([encodedBytes as BlobPart], { type: mimeType });
       const url = URL.createObjectURL(blob);
 
       const baseName = files[0]?.name.replace(/\.[^/.]+$/, "") || "processed-audio";
-      const ext = targetFormat === "mp3" ? "mp3" : "wav";
+      const ext = useMp3 ? "mp3" : "wav";
       const outName = `${baseName}-${mode}.${ext}`;
 
       setOutputBlob(blob);
@@ -323,12 +334,19 @@ export default function AudioWorkspace({
       {/* Main Container */}
       <div className="bg-white border border-fk-border rounded-fk-xl shadow-sm p-6 md:p-8 flex flex-col gap-6">
         {files.length === 0 ? (
-          <UploadDropzone
-            onFileSelect={handleFileSelected}
-            accept={allowedAccept}
-            isGeneric={false}
-            language={rawLang}
-          />
+          <div className="flex flex-col gap-4">
+            {errorMessage && (
+              <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+                {errorMessage}
+              </div>
+            )}
+            <UploadDropzone
+              onFileSelect={handleFileSelected}
+              accept={allowedAccept}
+              isGeneric={false}
+              language={rawLang}
+            />
+          </div>
         ) : (
           <div className="flex flex-col gap-6">
             {/* Waveform Card */}
@@ -390,6 +408,53 @@ export default function AudioWorkspace({
             )}
 
             {/* Mode-Specific Parameter Controls */}
+            {mode === "convert" && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-fk-lg">
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Output Audio Format
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["wav", "mp3"] as const).map((fmt) => (
+                      <button
+                        key={fmt}
+                        type="button"
+                        onClick={() => setTargetFormat(fmt)}
+                        className={`px-3 py-2 rounded-md font-bold text-sm border uppercase transition-all ${
+                          targetFormat === fmt
+                            ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                        }`}
+                      >
+                        {fmt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-2">
+                  <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    Audio Channels
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["stereo", "mono"] as const).map((ch) => (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => setChannelsMode(ch)}
+                        className={`px-3 py-2 rounded-md font-bold text-sm border capitalize transition-all ${
+                          channelsMode === ch
+                            ? "bg-blue-600 text-white border-blue-600 shadow-sm"
+                            : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                        }`}
+                      >
+                        {ch}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {mode === "trim" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-slate-50 border border-slate-200 rounded-fk-lg">
                 <div>

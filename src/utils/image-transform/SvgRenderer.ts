@@ -11,6 +11,10 @@ export class SvgRenderer {
    * Inspects and parses basic dimensions from SVG markup or Uint8Array
    */
   static parseDimensions(svgContent: string): SvgDimensions {
+    if (!svgContent || !/<svg[\s>]/i.test(svgContent) || !/<\/svg\s*>/i.test(svgContent)) {
+      throw new Error("UNSUPPORTED_SVG_FORMAT: File does not contain valid SVG XML markup.");
+    }
+
     let width = 800;
     let height = 600;
     let viewBox: string | undefined;
@@ -45,7 +49,7 @@ export class SvgRenderer {
   }
 
   /**
-   * Renders SVG string/buffer to a high-resolution Canvas and returns the canvas element or ImageBitmap
+   * Renders SVG string/buffer to a high-resolution Canvas and returns the canvas element or OffscreenCanvas
    */
   static async renderToCanvas(
     svgContent: string,
@@ -65,6 +69,41 @@ export class SvgRenderer {
     let cleanSvg = svgContent.trim();
     if (!cleanSvg.includes("xmlns=")) {
       cleanSvg = cleanSvg.replace("<svg", '<svg xmlns="http://www.w3.org/2000/svg"');
+    }
+
+    if (typeof document !== "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas 2D context null");
+
+      if (!options.preserveTransparency && options.backgroundColor) {
+        ctx.fillStyle = options.backgroundColor;
+        ctx.fillRect(0, 0, targetWidth, targetHeight);
+      } else {
+        ctx.clearRect(0, 0, targetWidth, targetHeight);
+      }
+
+      const blob = new Blob([cleanSvg], { type: "image/svg+xml;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+
+      try {
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error("Failed to load SVG into image element"));
+          img.src = url;
+        });
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+
+      return { canvas, width: targetWidth, height: targetHeight };
     }
 
     if (typeof OffscreenCanvas !== "undefined" && typeof createImageBitmap !== "undefined") {
@@ -90,38 +129,6 @@ export class SvgRenderer {
       ctx.imageSmoothingQuality = "high";
       ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
       bitmap.close();
-
-      return { canvas, width: targetWidth, height: targetHeight };
-    }
-
-    if (typeof document !== "undefined") {
-      const canvas = document.createElement("canvas");
-      canvas.width = targetWidth;
-      canvas.height = targetHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas 2D context null");
-
-      if (!options.preserveTransparency && options.backgroundColor) {
-        ctx.fillStyle = options.backgroundColor;
-        ctx.fillRect(0, 0, targetWidth, targetHeight);
-      } else {
-        ctx.clearRect(0, 0, targetWidth, targetHeight);
-      }
-
-      const blob = new Blob([cleanSvg], { type: "image/svg+xml;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const img = new Image();
-
-      await new Promise<void>((resolve, reject) => {
-        img.onload = () => resolve();
-        img.onerror = (e) => reject(new Error("Failed to load SVG into image element"));
-        img.src = url;
-      });
-
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-      URL.revokeObjectURL(url);
 
       return { canvas, width: targetWidth, height: targetHeight };
     }

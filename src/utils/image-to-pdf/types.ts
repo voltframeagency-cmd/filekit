@@ -10,7 +10,7 @@ export interface ImageToPdfItem {
   rotation: 0 | 90 | 180 | 270;
   width: number;
   height: number;
-  mimeType: "image/jpeg" | "image/png";
+  mimeType: "image/jpeg" | "image/png" | "image/tiff";
 }
 
 export interface ImageToPdfSettings {
