@@ -1,5 +1,7 @@
 # FileKit Authoritative Launch Tool Inventory & Quality Verification Report
 
+> **Superseded by [RELEASE_CAPABILITY_INVENTORY.md](./RELEASE_CAPABILITY_INVENTORY.md)**: The pre-audit launch totals below (`116` launch candidates) were superseded by the post-`8921b99` functional audit, which partitioned the 133 catalog entries into **78 canonical functional tools + 11 redirect aliases = 89 active routes** and **44 gated routes**. Refer to `docs/RELEASE_CAPABILITY_INVENTORY.md` as the current authoritative launch inventory.
+
 ## Executive Summary
 
 This document establishes the single authoritative inventory of all 133 routes across FileKit, classifying each into:

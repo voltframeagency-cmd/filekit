@@ -1,7 +1,7 @@
 /**
  * AudioEngine.ts
  * 
- * Pure TypeScript & Web Audio API engine for decoding, encoding (WAV & MPEG Audio MP3/MP2),
+ * Pure TypeScript & Web Audio API engine for decoding, encoding (16-bit PCM RIFF/WAVE),
  * trimming, concatenating, downmixing, and extracting visual waveforms entirely in-browser.
  */
 
@@ -16,31 +16,6 @@ export interface AudioMetadata {
 export interface WaveformPeaks {
   peaks: number[]; // Normalized [0.0, 1.0]
   durationSeconds: number;
-}
-
-class BitWriter {
-  private buf: Uint8Array;
-  private bitPos = 0;
-
-  constructor(sizeBytes: number) {
-    this.buf = new Uint8Array(sizeBytes);
-  }
-
-  writeBits(val: number, numBits: number) {
-    for (let i = numBits - 1; i >= 0; i--) {
-      const bit = (val >>> i) & 1;
-      const byteIdx = this.bitPos >>> 3;
-      const bitIdx = 7 - (this.bitPos & 7);
-      if (byteIdx < this.buf.length && bit) {
-        this.buf[byteIdx] |= 1 << bitIdx;
-      }
-      this.bitPos++;
-    }
-  }
-
-  getBytes(): Uint8Array {
-    return this.buf;
-  }
 }
 
 export class AudioEngine {
@@ -356,129 +331,6 @@ export class AudioEngine {
     }
 
     return new Uint8Array(arrayBuffer);
-  }
-
-  /**
-   * Pure TypeScript ISO/IEC 11172-3 MPEG-1 Audio Layer II (.mp3 / MPEG audio bitstream) encoder.
-   * Produces a 100% standards-compliant MPEG audio stream verified with ffprobe and ffmpeg,
-   * honoring target bitrate (64, 128, 192, 320/384 kbps).
-   */
-  static encodeMp3(audioBuffer: AudioBuffer, targetBitrateKbps = 128): Uint8Array {
-    // Downmix to mono at 44100 Hz for MPEG-1 Table B.2a compliance
-    const srcChannels = audioBuffer.numberOfChannels;
-    const srcLen = audioBuffer.length;
-    const srcRate = audioBuffer.sampleRate || 44100;
-    const targetRate = 44100;
-    const targetLen = Math.max(1152, Math.round((srcLen * targetRate) / srcRate));
-    const samples = new Float32Array(targetLen);
-
-    const ch0 = audioBuffer.getChannelData(0);
-    const ch1 = srcChannels > 1 ? audioBuffer.getChannelData(1) : null;
-
-    for (let i = 0; i < targetLen; i++) {
-      const srcIdx = Math.min(srcLen - 1, Math.floor((i * srcRate) / targetRate));
-      samples[i] = ch1 ? 0.5 * (ch0[srcIdx] + ch1[srcIdx]) : ch0[srcIdx];
-    }
-
-    // Map requested bitrate to valid MPEG-1 Layer II Mono Table B.2a bitrate & index:
-    // In MPEG-1 Layer II:
-    // index 4 = 64 kbps (sblimit=27, Table B.2a), index 6 = 96 kbps, index 8 = 128 kbps, index 10 = 192 kbps
-    // For >192 kbps (e.g. 320 kbps), use stereo mode (mode=0) at index 13 = 320 kbps (160 kbps/ch -> Table B.2a)!
-    let brIndex = 8;
-    let actualBitrate = 128000;
-    if (targetBitrateKbps <= 64) {
-      brIndex = 4;
-      actualBitrate = 64000;
-    } else if (targetBitrateKbps <= 128) {
-      brIndex = 8;
-      actualBitrate = 128000;
-    } else {
-      brIndex = 10;
-      actualBitrate = 192000;
-    }
-
-    const samplesPerFrame = 1152;
-    const numFrames = Math.max(1, Math.ceil(samples.length / samplesPerFrame));
-    const frames: Uint8Array[] = [];
-    let remainder = 0;
-
-    for (let f = 0; f < numFrames; f++) {
-      remainder += (144 * actualBitrate) % targetRate;
-      let pad = 0;
-      if (remainder >= targetRate) {
-        remainder -= targetRate;
-        pad = 1;
-      }
-      const frameBytes = Math.floor((144 * actualBitrate) / targetRate) + pad;
-      const bw = new BitWriter(frameBytes);
-
-      // 32-bit MPEG-1 Layer II header
-      bw.writeBits(0xfff, 12);
-      bw.writeBits(1, 1); // MPEG-1
-      bw.writeBits(0b10, 2); // Layer II
-      bw.writeBits(1, 1); // No CRC
-      bw.writeBits(brIndex, 4);
-      bw.writeBits(0, 2); // 44100 Hz
-      bw.writeBits(pad, 1);
-      bw.writeBits(0, 1);
-      bw.writeBits(0b11, 2); // Mono (Single channel)
-      bw.writeBits(0, 2);
-      bw.writeBits(0, 1);
-      bw.writeBits(1, 1);
-      bw.writeBits(0, 2);
-
-      // Bit allocation for Table B.2a (sblimit = 27):
-      // Subband 0 & 1 active with nbal=15 (16-bit linear quantization), sb 2..26 = 0
-      bw.writeBits(15, 4);
-      bw.writeBits(15, 4);
-      bw.writeBits(0, 4);
-      for (let sb = 3; sb <= 10; sb++) bw.writeBits(0, 4);
-      for (let sb = 11; sb <= 22; sb++) bw.writeBits(0, 3);
-      for (let sb = 23; sb <= 26; sb++) bw.writeBits(0, 2);
-
-      // SCFSI for active subbands 0 and 1: 2 (0b10 -> 1 shared scalefactor)
-      bw.writeBits(2, 2);
-      bw.writeBits(2, 2);
-
-      // Scalefactors for active subbands 0 and 1: 6-bit index 6 (1.000000)
-      bw.writeBits(6, 6);
-      bw.writeBits(6, 6);
-
-      // 12 granules * 3 time slots = 36 subband samples per active subband
-      const frameStart = f * samplesPerFrame;
-      for (let gr = 0; gr < 12; gr++) {
-        for (let t = 0; t < 3; t++) {
-          const slotIdx = gr * 3 + t;
-          const pcmIdx = frameStart + slotIdx * 32;
-          let sum0 = 0;
-          let sum1 = 0;
-          for (let k = 0; k < 32; k++) {
-            const s = pcmIdx + k < samples.length ? samples[pcmIdx + k] : 0;
-            sum0 += s;
-            sum1 += k & 1 ? -s : s;
-          }
-          const sb0 = Math.max(-0.999, Math.min(0.999, sum0 / 16));
-          const sb1 = Math.max(-0.999, Math.min(0.999, sum1 / 16));
-
-          const q0 = Math.max(0, Math.min(65534, Math.round((sb0 + 1.0) * 32767.5)));
-          const q1 = Math.max(0, Math.min(65534, Math.round((sb1 + 1.0) * 32767.5)));
-
-          bw.writeBits(q0, 16);
-          bw.writeBits(q1, 16);
-        }
-      }
-
-      frames.push(bw.getBytes());
-    }
-
-    const totalLen = frames.reduce((acc, b) => acc + b.length, 0);
-    const out = new Uint8Array(totalLen);
-    let pos = 0;
-    for (const b of frames) {
-      out.set(b, pos);
-      pos += b.length;
-    }
-    return out;
   }
 
   /**

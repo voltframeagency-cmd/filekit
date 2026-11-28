@@ -125,6 +125,9 @@ export const ReverseOfficeWorkspace: React.FC<ReverseOfficeWorkspaceProps> = ({
             <p className="text-sm text-slate-400">
               Convert PDF to editable {targetFormatName} locally in your browser.
             </p>
+            <p className="text-xs text-slate-500 max-w-lg mt-1">
+              Note: Extracts selectable text paragraphs, tabular rows/columns, and page breaks into {targetFormatBadge}. Scanned image-only pages, complex multi-column magazine layouts, and embedded vector graphics are not reconstructed.
+            </p>
           </div>
           {errorMessage && (
             <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-xs max-w-md">

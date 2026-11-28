@@ -44,44 +44,59 @@ async function runCatalogTests() {
   if (!catalogSitemapRoutes.includes("/blur-image")) throw new Error("Indexable route missing from catalog sitemap: /blur-image");
   if (!catalogSitemapRoutes.includes("/tiff-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /tiff-to-pdf");
   if (!catalogSitemapRoutes.includes("/convert-audio")) throw new Error("Indexable route missing from catalog sitemap: /convert-audio");
-  if (!catalogSitemapRoutes.includes("/compress-audio")) throw new Error("Indexable route missing from catalog sitemap: /compress-audio");
-  if (!catalogSitemapRoutes.includes("/video-to-mp3")) throw new Error("Indexable route missing from catalog sitemap: /video-to-mp3");
   if (!catalogSitemapRoutes.includes("/trim-audio")) throw new Error("Indexable route missing from catalog sitemap: /trim-audio");
   if (!catalogSitemapRoutes.includes("/merge-audio")) throw new Error("Indexable route missing from catalog sitemap: /merge-audio");
-  if (!catalogSitemapRoutes.includes("/compress-video")) throw new Error("Indexable route missing from catalog sitemap: /compress-video");
-  if (!catalogSitemapRoutes.includes("/convert-video")) throw new Error("Indexable route missing from catalog sitemap: /convert-video");
-  if (!catalogSitemapRoutes.includes("/video-to-gif")) throw new Error("Indexable route missing from catalog sitemap: /video-to-gif");
-  if (!catalogSitemapRoutes.includes("/trim-video")) throw new Error("Indexable route missing from catalog sitemap: /trim-video");
-  if (!catalogSitemapRoutes.includes("/mute-video")) throw new Error("Indexable route missing from catalog sitemap: /mute-video");
+  if (!catalogSitemapRoutes.includes("/mp4-to-wav")) throw new Error("Indexable route missing from catalog sitemap: /mp4-to-wav");
+  if (!catalogSitemapRoutes.includes("/boost-audio-volume")) throw new Error("Indexable route missing from catalog sitemap: /boost-audio-volume");
   if (!catalogSitemapRoutes.includes("/extract-zip")) throw new Error("Indexable route missing from catalog sitemap: /extract-zip");
   if (!catalogSitemapRoutes.includes("/create-zip")) throw new Error("Indexable route missing from catalog sitemap: /create-zip");
   if (!catalogSitemapRoutes.includes("/tar-to-zip")) throw new Error("Indexable route missing from catalog sitemap: /tar-to-zip");
   if (!catalogSitemapRoutes.includes("/strip-exif")) throw new Error("Indexable route missing from catalog sitemap: /strip-exif");
   if (!catalogSitemapRoutes.includes("/epub-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /epub-to-pdf");
   if (!catalogSitemapRoutes.includes("/pdf-to-epub")) throw new Error("Indexable route missing from catalog sitemap: /pdf-to-epub");
-  if (!catalogSitemapRoutes.includes("/mov-to-mp4")) throw new Error("Indexable route missing from catalog sitemap: /mov-to-mp4");
-  if (!catalogSitemapRoutes.includes("/dxf-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /dxf-to-pdf");
-  if (!catalogSitemapRoutes.includes("/eps-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /eps-to-pdf");
-  if (!catalogSitemapRoutes.includes("/psd-to-png")) throw new Error("Indexable route missing from catalog sitemap: /psd-to-png");
-  if (!catalogSitemapRoutes.includes("/ai-to-pdf")) throw new Error("Indexable route missing from catalog sitemap: /ai-to-pdf");
   if (!catalogSitemapRoutes.includes("/srt-to-vtt")) throw new Error("Indexable route missing from catalog sitemap: /srt-to-vtt");
   if (!catalogSitemapRoutes.includes("/vtt-to-srt")) throw new Error("Indexable route missing from catalog sitemap: /vtt-to-srt");
-  if (!catalogSitemapRoutes.includes("/change-video-speed")) throw new Error("Indexable route missing from catalog sitemap: /change-video-speed");
-  if (!catalogSitemapRoutes.includes("/rotate-video")) throw new Error("Indexable route missing from catalog sitemap: /rotate-video");
-  if (!catalogSitemapRoutes.includes("/wav-to-mp3")) throw new Error("Indexable route missing from catalog sitemap: /wav-to-mp3");
-  if (!catalogSitemapRoutes.includes("/boost-audio-volume")) throw new Error("Indexable route missing from catalog sitemap: /boost-audio-volume");
 
   // Gated tools must be excluded from public sitemaps
-  if (catalogSitemapRoutes.includes("/ttf-to-woff2")) throw new Error("Gated route incorrectly included in catalog sitemap: /ttf-to-woff2");
-  if (catalogSitemapRoutes.includes("/woff2-to-ttf")) throw new Error("Gated route incorrectly included in catalog sitemap: /woff2-to-ttf");
-  if (catalogSitemapRoutes.includes("/mobi-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /mobi-to-pdf");
-  if (catalogSitemapRoutes.includes("/azw3-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /azw3-to-pdf");
-  if (catalogSitemapRoutes.includes("/ocr-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /ocr-pdf");
-  if (catalogSitemapRoutes.includes("/mkv-to-mp4")) throw new Error("Gated route incorrectly included in catalog sitemap: /mkv-to-mp4");
-  if (catalogSitemapRoutes.includes("/rar-to-zip")) throw new Error("Gated route incorrectly included in catalog sitemap: /rar-to-zip");
-  if (catalogSitemapRoutes.includes("/dwg-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /dwg-to-pdf");
-  if (catalogSitemapRoutes.includes("/pages-to-pdf")) throw new Error("Gated route incorrectly included in catalog sitemap: /pages-to-pdf");
-  if (catalogSitemapRoutes.includes("/heic-to-jpg")) throw new Error("Gated route incorrectly included in catalog sitemap: /heic-to-jpg");
+  const expectedGatedRoutes = [
+    "/ttf-to-woff2",
+    "/woff2-to-ttf",
+    "/mobi-to-pdf",
+    "/azw3-to-pdf",
+    "/ocr-pdf",
+    "/image-to-text",
+    "/make-pdf-searchable",
+    "/mkv-to-mp4",
+    "/rar-to-zip",
+    "/dwg-to-pdf",
+    "/pages-to-pdf",
+    "/heic-to-jpg",
+    "/wav-to-mp3",
+    "/m4a-to-mp3",
+    "/flac-to-mp3",
+    "/ogg-to-mp3",
+    "/video-to-mp3",
+    "/compress-audio",
+    "/compress-video",
+    "/convert-video",
+    "/video-to-gif",
+    "/trim-video",
+    "/mute-video",
+    "/mov-to-mp4",
+    "/change-video-speed",
+    "/rotate-video",
+    "/dxf-to-pdf",
+    "/eps-to-pdf",
+    "/eps-to-png",
+    "/psd-to-png",
+    "/ai-to-pdf",
+    "/ai-to-png",
+  ];
+  for (const gatedRoute of expectedGatedRoutes) {
+    if (catalogSitemapRoutes.includes(gatedRoute)) {
+      throw new Error(`Gated route incorrectly included in catalog sitemap: ${gatedRoute}`);
+    }
+  }
 
   if (catalogSitemapRoutes.includes("/docx-to-pdf")) throw new Error("Unbuilt/alias route incorrectly included in catalog sitemap: /docx-to-pdf");
   if (catalogSitemapRoutes.includes("/pdf-to-jpeg")) throw new Error("REDIRECT_ALIAS route incorrectly included in catalog sitemap: /pdf-to-jpeg");

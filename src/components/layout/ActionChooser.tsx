@@ -35,8 +35,8 @@ export default function ActionChooser({
   const pdfActions = [
     { id: "compress-pdf", label: t("breadcrumb.compress"), desc: t("tool.compress.desc"), active: true },
     { id: "merge-pdf", label: t("tool.merge.title"), desc: t("tool.merge.desc"), active: true },
+    { id: "split-pdf", label: t("tool.split.title"), desc: t("tool.split.desc"), active: true },
     { id: "pdf-to-word", label: t("tool.pdfToWord.title"), desc: t("tool.pdfToWord.desc"), active: true },
-    { id: "ocr-pdf", label: tr.ocrTitle, desc: tr.ocrDesc, active: true },
   ];
 
   const imageActions = [

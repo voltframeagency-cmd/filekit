@@ -1,0 +1,27 @@
+{
+  "timestamp": "2026-11-28T15:22:53.803Z",
+  "stagingUrl": "https://filekit-staging.pages.dev",
+  "physicalMobileDevices": "UNVERIFIED (No physical iPhone/Android attached to CLI runner)",
+  "results": [
+    {
+      "browser": "Chromium",
+      "version": "149.0.7827.55",
+      "mobileViewport": false,
+      "passed": true
+    },
+    {
+      "browser": "WebKit",
+      "version": "26.5",
+      "mobileViewport": false,
+      "passed": true,
+      "audioNote": "WAV PCM verified; .mp3/.mp4 AudioContext codecs UNVERIFIED on Playwright Windows WebKit build (requires Apple CoreAudio/macOS/iOS)"
+    },
+    {
+      "browser": "WebKit",
+      "version": "26.5",
+      "mobileViewport": true,
+      "passed": true,
+      "audioNote": "WAV PCM verified; .mp3/.mp4 AudioContext codecs UNVERIFIED on Playwright Windows WebKit build (requires Apple CoreAudio/macOS/iOS)"
+    }
+  ]
+}

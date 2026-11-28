@@ -31,7 +31,7 @@ export default function GatedToolNotice({
           ...baseTr,
           title: `${formatTitle} — Temporarily Gated`,
           reason: `${formatTitle} requires specialized native codecs or proprietary container parsers that are currently gated to prevent unverified or incomplete output files.`,
-          alternative: "Explore our verified PDF, Image, Office, Archive, Audio, and Video tools.",
+          alternative: "Explore our verified PDF, Image, Office, Archive, and Audio tools.",
         }
       : baseTr;
 

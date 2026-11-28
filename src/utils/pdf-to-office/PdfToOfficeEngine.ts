@@ -35,6 +35,9 @@ export class PdfToOfficeEngine {
     }
 
     const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    }
     const loadingTask = pdfjsLib.getDocument({
       data: pdfBytes.slice(0),
       useSystemFonts: true,
@@ -49,11 +52,18 @@ export class PdfToOfficeEngine {
       const rawItems: { str: string; x: number; y: number }[] = [];
 
       for (const item of textContent.items as any[]) {
-        const text = typeof item.str === "string" ? item.str.trim() : "";
+        const text: string = typeof item.str === "string" ? item.str.trim() : "";
         if (!text) continue;
         const x = Array.isArray(item.transform) ? Number(item.transform[4] || 0) : 0;
         const y = Array.isArray(item.transform) ? Number(item.transform[5] || 0) : 0;
-        rawItems.push({ str: text, x, y });
+        const parts: string[] = text.split(/\s{2,}|\t/).filter(Boolean);
+        if (parts.length > 1) {
+          parts.forEach((part: string, idx: number) => {
+            rawItems.push({ str: part.trim(), x: x + idx * 80, y });
+          });
+        } else {
+          rawItems.push({ str: text, x, y });
+        }
       }
 
       // Sort top-to-bottom (descending Y in PDF coordinates), then left-to-right (ascending X)
@@ -107,21 +117,46 @@ export class PdfToOfficeEngine {
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
 </Relationships>`;
 
-    const paragraphs: string[] = [];
+    const bodyElements: string[] = [];
     pages.forEach((page, pageIdx) => {
-      for (const row of page.lines) {
-        const lineText = escapeXml(row.join("  "));
-        paragraphs.push(`<w:p><w:r><w:t xml:space="preserve">${lineText}</w:t></w:r></w:p>`);
+      let i = 0;
+      while (i < page.lines.length) {
+        const row = page.lines[i];
+        if (row.length > 1) {
+          const tableRows: string[][] = [];
+          while (i < page.lines.length && page.lines[i].length > 1) {
+            tableRows.push(page.lines[i]);
+            i++;
+          }
+          const maxCols = Math.max(...tableRows.map((r) => r.length));
+          const gridCols = Array.from({ length: maxCols }, () => `<w:gridCol w:w="${Math.floor(9000 / maxCols)}"/>`).join("");
+          const trXml = tableRows
+            .map((tr) => {
+              const cellsXml = Array.from({ length: maxCols }, (_, cIdx) => {
+                const cellText = escapeXml(tr[cIdx] ?? "");
+                return `<w:tc><w:tcPr><w:tcW w:w="${Math.floor(9000 / maxCols)}" w:type="dxa"/></w:tcPr><w:p><w:r><w:t xml:space="preserve">${cellText}</w:t></w:r></w:p></w:tc>`;
+              }).join("");
+              return `<w:tr>${cellsXml}</w:tr>`;
+            })
+            .join("");
+          bodyElements.push(
+            `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/></w:tblPr><w:tblGrid>${gridCols}</w:tblGrid>${trXml}</w:tbl>`
+          );
+        } else {
+          const lineText = escapeXml(row[0] ?? "");
+          bodyElements.push(`<w:p><w:r><w:t xml:space="preserve">${lineText}</w:t></w:r></w:p>`);
+          i++;
+        }
       }
       if (pageIdx < pages.length - 1) {
-        paragraphs.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
+        bodyElements.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
       }
     });
 
     const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:body>
-    ${paragraphs.join("\n    ")}
+    ${bodyElements.join("\n    ")}
     <w:sectPr>
       <w:pgSz w:w="12240" w:h="15840"/>
       <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>

@@ -135,6 +135,9 @@ export class PdfManipulationEngine {
     const check = this.validatePdfIntegrity(pdfBytes);
     if (!check.isValid || check.isEncrypted) throw new Error(check.error || "Invalid PDF");
     const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    }
     const loadingTask = pdfjsLib.getDocument({
       data: pdfBytes.slice(0),
       useSystemFonts: true,
@@ -169,6 +172,9 @@ export class PdfManipulationEngine {
     const check = this.validatePdfIntegrity(pdfBytes);
     if (!check.isValid || check.isEncrypted) throw new Error(check.error || "Invalid PDF");
     const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    }
     const loadingTask = pdfjsLib.getDocument({
       data: pdfBytes.slice(0),
       useSystemFonts: true,

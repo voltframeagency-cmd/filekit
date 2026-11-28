@@ -616,7 +616,11 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     navigationEnabled: true,
     sitemapEnabled: true,
     localizationEnabled: true,
-    uniqueOutcomeDefinition: "Converts PDF documents to editable Microsoft Word DOCX format locally in browser memory."
+    uniqueOutcomeDefinition: "Extracts selectable text paragraphs, multi-column tables, and page breaks from PDF documents into editable Microsoft Word DOCX format locally in browser memory.",
+    limitations: [
+      "Extracts selectable PDF text streams and tabular columns; scanned image-only PDFs are not OCR-processed.",
+      "Complex multi-column magazine layouts, embedded vector drawings, and custom font styling are not reconstructed."
+    ]
   },
   "/pdf-to-excel": {
     slug: "/pdf-to-excel",
@@ -631,7 +635,11 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     navigationEnabled: true,
     sitemapEnabled: true,
     localizationEnabled: true,
-    uniqueOutcomeDefinition: "Extracts tabular grids and numeric data from PDF files into Microsoft Excel XLSX spreadsheets."
+    uniqueOutcomeDefinition: "Extracts tabular rows, columns, and numeric data from selectable PDF files into Microsoft Excel XLSX spreadsheets.",
+    limitations: [
+      "Requires selectable PDF text coordinates; scanned image tables are not extracted.",
+      "Formulas, cell borders, and merged visual cells are not reconstructed."
+    ]
   },
   "/pdf-to-powerpoint": {
     slug: "/pdf-to-powerpoint",
@@ -646,7 +654,11 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     navigationEnabled: true,
     sitemapEnabled: true,
     localizationEnabled: true,
-    uniqueOutcomeDefinition: "Reconstructs PDF pages and slides into editable Microsoft PowerPoint PPTX presentations."
+    uniqueOutcomeDefinition: "Extracts selectable PDF page text into editable Microsoft PowerPoint PPTX presentation slides.",
+    limitations: [
+      "Reconstructs one editable text slide per PDF page from selectable text streams.",
+      "Complex slide graphics, vector backgrounds, and animations are not reconstructed."
+    ]
   },
   "/heic-to-jpg": {
     slug: "/heic-to-jpg",
@@ -1232,8 +1244,8 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
   },
   "/convert-audio": {
     slug: "/convert-audio",
-    inputFormat: "Audio (WAV/MP3/AAC/OGG)",
-    outputFormat: "Audio (WAV/MP3)",
+    inputFormat: "Audio (WAV/MP3/OGG/FLAC)",
+    outputFormat: "Audio (16-bit PCM WAV)",
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
@@ -1241,7 +1253,8 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     indexabilityStatus: "INDEXABLE",
     navigationEnabled: true,
     sitemapEnabled: true,
-    localizationEnabled: true
+    localizationEnabled: true,
+    uniqueOutcomeDefinition: "Decodes browser-supported audio formats (WAV, MP3, OGG, FLAC) and exports uncompressed 16-bit PCM WAV audio with stereo/mono channel control."
   },
   "/compress-audio": {
     slug: "/compress-audio",
@@ -1250,29 +1263,29 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/video-to-mp3": {
     slug: "/video-to-mp3",
     inputFormat: "Video (MP4/WebM/MOV)",
-    outputFormat: "Audio (MP3/WAV)",
+    outputFormat: "Audio (MP3)",
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/trim-audio": {
     slug: "/trim-audio",
-    inputFormat: "Audio (WAV/MP3/AAC)",
-    outputFormat: "Trimmed Audio",
+    inputFormat: "Audio (WAV/MP3/OGG/FLAC)",
+    outputFormat: "Trimmed Audio (16-bit PCM WAV)",
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
@@ -1280,12 +1293,13 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     indexabilityStatus: "INDEXABLE",
     navigationEnabled: true,
     sitemapEnabled: true,
-    localizationEnabled: true
+    localizationEnabled: true,
+    uniqueOutcomeDefinition: "Slices audio files to exact start and end timestamps and exports uncompressed 16-bit PCM WAV audio."
   },
   "/merge-audio": {
     slug: "/merge-audio",
-    inputFormat: "Multiple Audio Files",
-    outputFormat: "Merged Audio",
+    inputFormat: "Multiple Audio Files (WAV/MP3/OGG/FLAC)",
+    outputFormat: "Merged Audio (16-bit PCM WAV)",
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
@@ -1293,7 +1307,8 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     indexabilityStatus: "INDEXABLE",
     navigationEnabled: true,
     sitemapEnabled: true,
-    localizationEnabled: true
+    localizationEnabled: true,
+    uniqueOutcomeDefinition: "Concatenates multiple audio tracks sequentially into a single continuous 16-bit PCM WAV audio file."
   },
   "/compress-video": {
     slug: "/compress-video",
@@ -1302,10 +1317,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "hybrid",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/convert-video": {
@@ -1315,10 +1330,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "hybrid",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/video-to-gif": {
@@ -1328,10 +1343,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/trim-video": {
@@ -1341,10 +1356,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/mute-video": {
@@ -1354,10 +1369,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true
   },
   "/extract-zip": {
@@ -1507,10 +1522,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts Apple QuickTime MOV videos to universal MP4 format with high fidelity."
   },
@@ -1535,10 +1550,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Accelerates or slows down video playback speeds from 0.5x to 2.0x."
   },
@@ -1549,10 +1564,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-video-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Rotates video orientation 90 degrees clockwise, 180 degrees, or 270 degrees."
   },
@@ -1563,17 +1578,17 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Compresses uncompressed PCM WAV audio tracks into lightweight MP3 audio."
   },
   "/boost-audio-volume": {
     slug: "/boost-audio-volume",
-    inputFormat: "Audio (WAV/MP3/AAC)",
-    outputFormat: "Amplified Audio",
+    inputFormat: "Audio (WAV/MP3/OGG/FLAC)",
+    outputFormat: "Amplified Audio (16-bit PCM WAV)",
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
@@ -1582,7 +1597,7 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     navigationEnabled: true,
     sitemapEnabled: true,
     localizationEnabled: true,
-    uniqueOutcomeDefinition: "Amplifies audio volume up to 300% louder with built-in soft-knee distortion protection."
+    uniqueOutcomeDefinition: "Amplifies audio volume up to 300% louder with built-in soft-knee distortion protection and exports 16-bit PCM WAV."
   },
   "/pages-to-pdf": {
     slug: "/pages-to-pdf",
@@ -1689,10 +1704,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts Apple M4A and Voice Memos into universal MP3 audio files."
   },
@@ -1703,10 +1718,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Transcodes lossless FLAC audio files into high-bitrate MP3 audio."
   },
@@ -1717,10 +1732,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "media",
     engineId: "shared-audio-engine-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts Ogg Vorbis and Opus gaming audio clips into standard MP3 format."
   },
@@ -1801,10 +1816,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts AutoCAD Drawing Exchange Format (DXF) files into universal vector PDF documents."
   },
@@ -1829,10 +1844,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts Encapsulated PostScript (EPS) vector artwork into clean, scalable vector PDF files."
   },
@@ -1843,10 +1858,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Renders Encapsulated PostScript (EPS) vector artwork into high-resolution transparent PNG images."
   },
@@ -1857,10 +1872,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Flattens Adobe Photoshop (PSD) design documents into web-ready transparent PNG images."
   },
@@ -1871,10 +1886,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Converts Adobe Illustrator (AI) artwork into universal, high-quality vector PDF documents."
   },
@@ -1885,10 +1900,10 @@ export const CONVERSION_CATALOG: Record<string, ConversionCatalogEntry> = {
     family: "office-to-pdf",
     engineId: "local-cad-vector-v1",
     processingMode: "local",
-    implementationStatus: "PRODUCTION_FROZEN",
-    indexabilityStatus: "INDEXABLE",
-    navigationEnabled: true,
-    sitemapEnabled: true,
+    implementationStatus: "PLANNED",
+    indexabilityStatus: "NOINDEX",
+    navigationEnabled: false,
+    sitemapEnabled: false,
     localizationEnabled: true,
     uniqueOutcomeDefinition: "Renders Adobe Illustrator (AI) vector artwork into high-resolution transparent PNG graphics."
   },

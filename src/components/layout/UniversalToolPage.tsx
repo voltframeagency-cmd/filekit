@@ -419,23 +419,13 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
       else if (normSlug === "/merge-audio") audioMode = "merge";
       else if (normSlug === "/boost-audio-volume") audioMode = "boost";
 
-      const defaultTargetFormat: "wav" | "mp3" =
-        normSlug === "/wav-to-mp3" ||
-        normSlug === "/m4a-to-mp3" ||
-        normSlug === "/flac-to-mp3" ||
-        normSlug === "/ogg-to-mp3" ||
-        normSlug === "/video-to-mp3" ||
-        normSlug === "/compress-audio"
-          ? "mp3"
-          : "wav";
-
       return (
         <AudioWorkspace
           mode={audioMode}
           title={meta.title}
           subtitle={meta.description}
           language={locale}
-          defaultTargetFormat={defaultTargetFormat}
+          defaultTargetFormat="wav"
         />
       );
     }

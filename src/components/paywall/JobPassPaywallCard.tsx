@@ -129,7 +129,7 @@ export default function JobPassPaywallCard({
           </li>
           <li className="flex items-start gap-3">
             <span className="text-emerald-500 font-bold">✓</span>
-            <span><strong>Batch OCR & deep text extraction</strong> with multilingual recognition.</span>
+            <span><strong>Server-backed Office to PDF conversion</strong> (Word, Excel & PowerPoint) via isolated container microVMs.</span>
           </li>
           <li className="flex items-start gap-3">
             <span className="text-emerald-500 font-bold">✓</span>

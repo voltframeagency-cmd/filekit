@@ -125,35 +125,13 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
     id: "audio-tools",
     label: "AUDIO TOOLS",
     compactLabel: "AUDIO",
-    accessibleLabel: "Audio conversion, compression, and editing tools",
+    accessibleLabel: "Audio WAV conversion and editing tools",
     links: [
       { label: "Convert Audio", href: "/convert-audio" },
-      { label: "Compress Audio", href: "/compress-audio" },
-      { label: "M4A to MP3", href: "/m4a-to-mp3" },
-      { label: "FLAC to MP3", href: "/flac-to-mp3" },
-      { label: "OGG to MP3", href: "/ogg-to-mp3" },
-      { label: "WAV to MP3", href: "/wav-to-mp3" },
       { label: "MP4 to WAV", href: "/mp4-to-wav" },
-      { label: "Video to MP3", href: "/video-to-mp3" },
       { label: "Boost Volume", href: "/boost-audio-volume" },
       { label: "Trim Audio", href: "/trim-audio" },
       { label: "Merge Audio", href: "/merge-audio" }
-    ]
-  },
-  {
-    id: "video-tools",
-    label: "VIDEO TOOLS",
-    compactLabel: "VIDEO",
-    accessibleLabel: "Video compression, conversion, GIF, and trimming tools",
-    links: [
-      { label: "Compress Video", href: "/compress-video" },
-      { label: "Convert Video", href: "/convert-video" },
-      { label: "MOV to MP4", href: "/mov-to-mp4" },
-      { label: "Change Speed", href: "/change-video-speed" },
-      { label: "Rotate Video", href: "/rotate-video" },
-      { label: "Video to GIF", href: "/video-to-gif" },
-      { label: "Trim Video", href: "/trim-video" },
-      { label: "Mute Video", href: "/mute-video" }
     ]
   },
   {
@@ -166,20 +144,6 @@ export const CONVERTER_NAVIGATION_GROUPS: ConverterNavigationGroup[] = [
       { label: "Create ZIP", href: "/create-zip" },
       { label: "TAR to ZIP", href: "/tar-to-zip" },
       { label: "Strip EXIF", href: "/strip-exif" }
-    ]
-  },
-  {
-    id: "cad-tools",
-    label: "CAD & VECTOR TOOLS",
-    compactLabel: "CAD",
-    accessibleLabel: "AutoCAD DXF, PostScript EPS, PSD, and Adobe Illustrator AI conversion tools",
-    links: [
-      { label: "DXF to PDF", href: "/dxf-to-pdf" },
-      { label: "EPS to PDF", href: "/eps-to-pdf" },
-      { label: "EPS to PNG", href: "/eps-to-png" },
-      { label: "PSD to PNG", href: "/psd-to-png" },
-      { label: "AI to PDF", href: "/ai-to-pdf" },
-      { label: "AI to PNG", href: "/ai-to-png" }
     ]
   },
   {

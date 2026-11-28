@@ -13,7 +13,7 @@ export interface AudioWorkspaceProps {
   title: string;
   subtitle: string;
   allowedAccept?: string;
-  defaultTargetFormat?: "wav" | "mp3";
+  defaultTargetFormat?: "wav";
   language?: string;
 }
 
@@ -44,10 +44,8 @@ export default function AudioWorkspace({
 
   // Settings
   const [gainFactor, setGainFactor] = useState<number>(1.5);
-  const [targetBitrate, setTargetBitrate] = useState<number>(128); // kbps for compress
-  const [targetFormat, setTargetFormat] = useState<string>(
-    defaultTargetFormat || (mode === "compress" || mode === "video-to-mp3" ? "mp3" : "wav")
-  ); // wav / mp3
+  const [targetBitrate, setTargetBitrate] = useState<number>(128);
+  const [targetFormat, setTargetFormat] = useState<string>("wav"); // 16-bit PCM WAV
   const [channelsMode, setChannelsMode] = useState<"stereo" | "mono">("stereo");
 
   // Output
@@ -299,16 +297,13 @@ export default function AudioWorkspace({
         finalBuffer = AudioEngine.downmixToMono(finalBuffer, audioContextRef.current || undefined);
       }
 
-      const useMp3 = mode === "compress" || mode === "video-to-mp3" || targetFormat === "mp3";
-      const encodedBytes = useMp3
-        ? AudioEngine.encodeMp3(finalBuffer, targetBitrate)
-        : AudioEngine.encodeWav(finalBuffer);
-      const mimeType = useMp3 ? "audio/mpeg" : "audio/wav";
+      const encodedBytes = AudioEngine.encodeWav(finalBuffer);
+      const mimeType = "audio/wav";
       const blob = new Blob([encodedBytes as BlobPart], { type: mimeType });
       const url = URL.createObjectURL(blob);
 
       const baseName = files[0]?.name.replace(/\.[^/.]+$/, "") || "processed-audio";
-      const ext = useMp3 ? "mp3" : "wav";
+      const ext = "wav";
       const outName = `${baseName}-${mode}.${ext}`;
 
       setOutputBlob(blob);
@@ -414,8 +409,8 @@ export default function AudioWorkspace({
                   <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                     Output Audio Format
                   </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(["wav", "mp3"] as const).map((fmt) => (
+                  <div className="grid grid-cols-1 gap-2">
+                    {(["wav"] as const).map((fmt) => (
                       <button
                         key={fmt}
                         type="button"
@@ -426,7 +421,7 @@ export default function AudioWorkspace({
                             : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
                         }`}
                       >
-                        {fmt}
+                        WAV (16-bit PCM)
                       </button>
                     ))}
                   </div>
