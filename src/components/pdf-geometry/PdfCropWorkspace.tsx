@@ -32,15 +32,26 @@ export const PdfCropWorkspace: React.FC = () => {
 
     setErrorMessage(null);
     setArtifact(null);
-    setSourceFile(file);
 
     try {
       const buffer = await file.arrayBuffer();
-      setSourceBuffer(buffer);
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.load(buffer, { ignoreEncryption: true });
-      setPageCount(doc.getPageCount());
+      const count = doc.getPageCount();
+      if (count <= 0) {
+        setSourceFile(null);
+        setSourceBuffer(null);
+        setPageCount(0);
+        setErrorMessage("Could not load PDF document. File has zero pages.");
+        return;
+      }
+      setSourceBuffer(buffer);
+      setPageCount(count);
+      setSourceFile(file);
     } catch {
+      setSourceFile(null);
+      setSourceBuffer(null);
+      setPageCount(0);
       setErrorMessage("Could not load PDF document. File may be corrupted or password-protected.");
     }
   };
@@ -80,6 +91,11 @@ export const PdfCropWorkspace: React.FC = () => {
 
   return (
     <div className="w-full max-w-4xl mx-auto flex flex-col gap-6">
+      {errorMessage && !sourceFile && (
+        <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-3 text-red-300 text-xs">
+          {errorMessage}
+        </div>
+      )}
       {/* Upload Box */}
       {!sourceFile && (
         <div className="border-2 border-dashed border-slate-700 bg-slate-900/50 rounded-2xl p-8 sm:p-12 text-center flex flex-col items-center justify-center gap-4 hover:border-fk-primary transition-colors">

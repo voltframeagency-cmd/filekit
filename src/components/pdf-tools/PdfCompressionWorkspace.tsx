@@ -301,6 +301,11 @@ export default function PdfCompressionWorkspace({
 
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col gap-8">
+      {error && !file && (
+        <div className="w-full max-w-[840px] mx-auto p-4 bg-red-50 border border-red-200 text-red-700 text-[13px] rounded-fk-md font-medium">
+          ⚠️ {error}
+        </div>
+      )}
       {/* File Upload Zone (when no file selected) */}
       {!file && (
         <div className="w-full max-w-[840px] mx-auto bg-white border border-fk-border rounded-fk-xl p-8 md:p-12 shadow-sm">

@@ -5,7 +5,7 @@ import { chromium, firefox, webkit } from "playwright";
 import * as PDFLib from "pdf-lib";
 import zlib from "node:zlib";
 
-const BASE_URL = "https://filekit-staging.pages.dev";
+const BASE_URL = (process.env.STAGING_URL || process.argv[2] || "https://filekit-staging.pages.dev").replace(/\/+$/, "");
 const TMP_DIR = path.join(process.cwd(), `artifacts/staging_fixtures_${process.pid}`);
 
 function createGenuinePngFixture(width: number, height: number): Uint8Array {

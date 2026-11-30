@@ -42,6 +42,21 @@ if (fs.existsSync(indexHtml)) {
   console.log('✓ Copied root index.html');
 }
 
+// Redirect aliases (must NOT emit static HTML files so Cloudflare Pages _redirects serves HTTP 308)
+const REDIRECT_ALIASES = {
+  "pdf-to-jpeg": "/pdf-to-jpg",
+  "pdf-to-picture": "/pdf-to-image",
+  "jpeg-to-png": "/jpg-to-png",
+  "docx-to-pdf": "/word-to-pdf",
+  "pptx-to-pdf": "/powerpoint-to-pdf",
+  "ppt-to-pdf": "/powerpoint-to-pdf",
+  "xlsx-to-pdf": "/excel-to-pdf",
+  "pdf-to-docx": "/pdf-to-word",
+  "pdf-to-pptx": "/pdf-to-powerpoint",
+  "pdf-to-xlsx": "/pdf-to-excel",
+  "pdf-to-xls": "/pdf-to-excel",
+};
+
 // 5. Copy all prerendered HTML tool pages (including nested routes like billing/success)
 function copyAppHtmlFiles(dir, relativeBase = '') {
   const entries = fs.readdirSync(dir, { withFileTypes: true });
@@ -53,6 +68,7 @@ function copyAppHtmlFiles(dir, relativeBase = '') {
     } else if (entry.isFile() && entry.name.endsWith('.html')) {
       const routeRel = relPath.replace(/\.html$/, '').replace(/\\/g, '/');
       if (routeRel === 'index' || routeRel.startsWith('_')) continue;
+      if (Object.prototype.hasOwnProperty.call(REDIRECT_ALIASES, routeRel)) continue;
 
       const targetDir = path.join(DIST_DIR, routeRel);
       fs.mkdirSync(targetDir, { recursive: true });
@@ -68,6 +84,13 @@ function copyAppHtmlFiles(dir, relativeBase = '') {
 let pageCount = 0;
 copyAppHtmlFiles(NEXT_APP_DIR);
 console.log(`✓ Packaged ${pageCount} tool and nested routes into static directories`);
+
+const redirectLines = Object.entries(REDIRECT_ALIASES).flatMap(([alias, target]) => [
+  `/${alias} ${target} 308`,
+  `/${alias}/ ${target} 308`,
+]);
+fs.writeFileSync(path.join(DIST_DIR, '_redirects'), redirectLines.join('\n') + '\n', 'utf-8');
+console.log(`✓ Wrote _redirects for ${Object.keys(REDIRECT_ALIASES).length} HTTP 308 alias rules`);
 
 // 6. Handle 404.html for genuine edge 404 responses
 const notFoundHtml = path.join(NEXT_APP_DIR, '_not-found.html');

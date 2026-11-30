@@ -124,12 +124,6 @@ export const ImageCompressionWorkspace: React.FC<ImageCompressionWorkspaceProps>
 
     setError(null);
     setResult(null);
-    setFile(selected);
-
-    trackEvent("file_selected", {
-      formatClass: selected.type,
-      fileSizeBucket: selected.size > 1024 * 1024 ? ">1MB" : "<1MB"
-    });
 
     try {
       const buf = await selected.arrayBuffer();
@@ -142,10 +136,17 @@ export const ImageCompressionWorkspace: React.FC<ImageCompressionWorkspaceProps>
         } else if (msg.includes("MEMORY_LIMIT_EXCEEDED")) {
           msg = "This image is too large to process safely in your browser.";
         }
+        setFile(null);
+        setPreflight(null);
         setError(msg);
         return;
       }
       setPreflight(report);
+      setFile(selected);
+      trackEvent("file_selected", {
+        formatClass: selected.type,
+        fileSizeBucket: selected.size > 1024 * 1024 ? ">1MB" : "<1MB"
+      });
       if (report.width > 0) {
         setCustomWidth(report.width.toString());
       }
@@ -154,6 +155,8 @@ export const ImageCompressionWorkspace: React.FC<ImageCompressionWorkspaceProps>
       if (msg.includes("UNSUPPORTED_FORMAT")) {
         msg = "Unsupported format. Please select a valid JPEG, PNG, or WebP file.";
       }
+      setFile(null);
+      setPreflight(null);
       setError(msg);
     }
   };
@@ -331,6 +334,11 @@ export const ImageCompressionWorkspace: React.FC<ImageCompressionWorkspaceProps>
 
   return (
     <div className="w-full max-w-6xl mx-auto flex flex-col gap-8">
+      {error && !file && (
+        <div className="w-full max-w-[840px] mx-auto p-4 bg-red-50 border border-red-200 text-red-700 text-[13px] rounded-fk-md font-medium">
+          ⚠️ {error}
+        </div>
+      )}
       {/* File Upload Zone (when no file selected) */}
       {!file && (
         <div className="w-full max-w-[840px] mx-auto bg-white border border-fk-border rounded-fk-xl p-8 md:p-12 shadow-sm">

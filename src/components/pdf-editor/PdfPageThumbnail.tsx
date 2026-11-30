@@ -8,7 +8,7 @@ import { SupportedLocale } from "@/config/i18n/locales";
 
 // Configure pdfjs-dist worker location
 if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 }
 
 interface PdfPageThumbnailProps {
@@ -59,12 +59,9 @@ export const PdfPageThumbnail: React.FC<PdfPageThumbnailProps> = ({
         let pdfDoc = pdfDocProxy;
         let localTask: pdfjsLib.PDFDocumentLoadingTask | null = null;
 
-        // Fallback: If shared proxy is not yet ready, load locally
         if (!pdfDoc && docBuffer) {
           localTask = pdfjsLib.getDocument({
-            data: docBuffer,
-            cMapUrl: `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/cmaps/`,
-            cMapPacked: true,
+            data: docBuffer.slice(),
           });
           pdfDoc = await localTask.promise;
         }

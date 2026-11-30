@@ -140,6 +140,24 @@ async function runPdfEditorTests() {
     assertions += 6;
   }
 
+  // Test 4b: Engine execution — Extract selected subset only
+  {
+    const pdf = await createTestPdfBuffer(4);
+    const items = generateInitialPageItems(0, 4, "extract_source.pdf");
+    items[1].isSelected = true;
+
+    const result = await executePdfPageEditor(
+      [pdf],
+      items,
+      { targetRoute: "/extract-pdf-pages", outputFilename: "extracted-p2.pdf" }
+    );
+
+    assert.strictEqual(result.pageCount, 1);
+    assert.strictEqual(result.verification.isValid, true);
+    assert.strictEqual(result.verification.actualPageCount, 1);
+    assertions += 3;
+  }
+
   // Test 5: Output Verification Fail-Closed Rejection
   {
     const invalidBuffer = new Uint8Array([0x00, 0x00, 0x00]);

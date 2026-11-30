@@ -41,8 +41,15 @@ export async function executePdfPageEditor(
     throw new Error(`Preflight failed: ${preflight.error}`);
   }
 
-  // Filter non-deleted pages
-  const activePageItems = pageItems.filter((item) => !item.isDeleted);
+  // Filter non-deleted pages (and selected subset when extracting or range-splitting)
+  const nonDeletedPages = pageItems.filter((item) => !item.isDeleted);
+  const selectedActivePages = nonDeletedPages.filter((item) => item.isSelected);
+  const activePageItems =
+    (config.targetRoute === "/extract-pdf-pages" ||
+      (config.targetRoute === "/split-pdf" && config.splitMode === "range")) &&
+    selectedActivePages.length > 0
+      ? selectedActivePages
+      : nonDeletedPages;
   if (activePageItems.length === 0) {
     throw new Error("Cannot generate PDF: All pages have been deleted.");
   }

@@ -192,6 +192,7 @@ export function ArchiveWorkspace({ mode, title, description, embedded = true, la
                 setExtractedEntries([]);
                 setOutputBlob(null);
                 setOutputUrl(null);
+                setError(null);
               }}
               className="text-xs text-red-600 hover:text-red-800 font-semibold px-3 py-1.5 rounded hover:bg-red-50"
             >

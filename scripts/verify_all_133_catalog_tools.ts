@@ -296,19 +296,15 @@ async function runAudit() {
   console.log(`✓ Playwright Browser Attribution: ${browserVersionSummary}`);
 
   const LIVE_STAGING_GATED_ROUTES = new Set(["/ocr-pdf", "/wav-to-mp3", "/compress-video", "/dxf-to-pdf", "/psd-to-png"]);
-  const LIVE_STAGING_ACTIVE_ROUTES = new Set([
-    "/compress-pdf-to-2mb",
-    "/compress-image-to-200kb",
-    "/pdf-to-word",
-    "/pdf-to-jpg",
-    "/pdf-to-png",
-    "/convert-audio",
-    "/mp4-to-wav",
-    "/word-to-pdf",
-    "/excel-to-pdf",
-    "/powerpoint-to-pdf",
-  ]);
-  const STAGING_BASE = "https://filekit-staging.pages.dev";
+  const stagingUiPath = path.join(process.cwd(), "artifacts/staging_89_routes_ui_results.json");
+  const stagingUiData = fs.existsSync(stagingUiPath) ? JSON.parse(fs.readFileSync(stagingUiPath, "utf8")) : null;
+  const LIVE_STAGING_CANONICAL_PASS = new Set<string>(
+    (stagingUiData?.canonicalResults || []).filter((r: any) => r.status === "PASS").map((r: any) => r.slug)
+  );
+  const LIVE_STAGING_ALIAS_PASS = new Set<string>(
+    (stagingUiData?.aliasResults || []).filter((r: any) => r.status === "PASS").map((r: any) => r.aliasSlug)
+  );
+  const STAGING_BASE = process.env.STAGING_URL || stagingUiData?.stagingUrl || "https://a0ab18fc.filekit-staging.pages.dev";
 
   const bContext = await chromiumBrowser.newContext({ acceptDownloads: true });
   const bPage = await bContext.newPage();
@@ -1457,7 +1453,8 @@ async function runAudit() {
       throw new Error(`Unhandled active catalog tool in audit script: ${slug}`);
     }
 
-    const isLiveStaging = LIVE_STAGING_ACTIVE_ROUTES.has(slug);
+    const isLiveUiPass =
+      routeKind === "Redirect Alias" ? LIVE_STAGING_ALIAS_PASS.has(slug) : LIVE_STAGING_CANONICAL_PASS.has(slug);
     auditRows.push({
       slug,
       routeKind,
@@ -1469,15 +1466,15 @@ async function runAudit() {
       outputValidation: outputValidationDesc,
       invalidInputCheck: invalidCheckDesc,
       engineEnv: "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      automatedBrowserEnv: isLiveStaging
-        ? `Playwright Chromium ${chromiumVersion} + WebKit ${webkitVersion} (desktop & 390x844); Firefox UNVERIFIED`
+      automatedBrowserEnv: isLiveUiPass
+        ? `Playwright Chromium ${chromiumVersion} (full route UI/alias); WebKit ${webkitVersion} (representative desktop & 390x844); Firefox UNVERIFIED`
         : `Playwright Chromium ${chromiumVersion} (engine check); Firefox/WebKit UI UNVERIFIED for this individual route`,
-      stagingEnv: isLiveStaging
-        ? "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)"
-        : "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      stagingEnv: isLiveUiPass
+        ? `Verified live on ${STAGING_BASE} (${routeKind === "Redirect Alias" ? "HTTP 308 redirect" : "Browser UI upload->download"})`
+        : `Deployed static bundle/worker on ${STAGING_BASE} (route UI not individually clicked)`,
       physicalMobileEnv: "UNVERIFIED (No physical device attached to CLI runner)",
-      result: isLiveStaging ? "Pass (Engine + Live Staging UI)" : "Engine Verified (Staging UI Unverified)",
-      blocker: isLiveStaging ? "None" : "Route-specific staging UI not individually clicked (engine & shared UI verified)",
+      result: isLiveUiPass ? "Pass (Engine + Live Staging UI)" : "Engine Verified (Staging UI Unverified)",
+      blocker: isLiveUiPass ? "None" : "Route-specific staging UI not individually clicked (engine & shared UI verified)",
     });
   }
 

@@ -17,6 +17,8 @@ import { OcrPdfWorkspace } from "@/components/ocr-tools/OcrPdfWorkspace";
 import { OfficeConverterWorkspace } from "@/components/office-tools/OfficeConverterWorkspace";
 import { ReverseOfficeWorkspace } from "@/components/office-tools/ReverseOfficeWorkspace";
 import { PdfManipulationWorkspace } from "@/components/pdf-manipulation/PdfManipulationWorkspace";
+import { PdfCropWorkspace } from "@/components/pdf-geometry/PdfCropWorkspace";
+import { PdfPageNumberWorkspace } from "@/components/pdf-geometry/PdfPageNumberWorkspace";
 import ImageToPdfWorkspace from "@/components/pdf-tools/ImageToPdfWorkspace";
 import { ArchiveWorkspace } from "@/utils/archive/ArchiveWorkspace";
 import { PrivacyWorkspace } from "@/utils/privacy/PrivacyWorkspace";
@@ -264,20 +266,43 @@ export default function UniversalToolPage({ slug, locale: inputLocale }: Univers
 
     // 1. PDF Page Manipulation & Geometry
     if (
+      normSlug === "/reverse-pdf" ||
+      normSlug === "/add-blank-page-to-pdf" ||
+      normSlug === "/duplicate-pdf-pages" ||
+      normSlug === "/flatten-pdf"
+    ) {
+      let manipMode: "reverse" | "add-blank" | "duplicate" | "flatten" = "reverse";
+      if (normSlug === "/add-blank-page-to-pdf") manipMode = "add-blank";
+      else if (normSlug === "/duplicate-pdf-pages") manipMode = "duplicate";
+      else if (normSlug === "/flatten-pdf") manipMode = "flatten";
+
+      return (
+        <PdfManipulationWorkspace
+          mode={manipMode}
+          toolTitle={meta.title}
+          toolSlug={normSlug}
+          language={locale}
+        />
+      );
+    }
+
+    if (normSlug === "/crop-pdf") {
+      return <PdfCropWorkspace />;
+    }
+
+    if (normSlug === "/add-page-numbers-to-pdf") {
+      return <PdfPageNumberWorkspace />;
+    }
+
+    if (
       normSlug === "/merge-pdf" ||
       normSlug === "/split-pdf" ||
       normSlug === "/reorder-pdf-pages" ||
       normSlug === "/rotate-pdf-pages" ||
       normSlug === "/delete-pdf-pages" ||
-      normSlug === "/extract-pdf-pages" ||
-      normSlug === "/reverse-pdf" ||
-      normSlug === "/add-blank-page-to-pdf" ||
-      normSlug === "/duplicate-pdf-pages" ||
-      normSlug === "/flatten-pdf" ||
-      normSlug === "/crop-pdf" ||
-      normSlug === "/add-page-numbers-to-pdf"
+      normSlug === "/extract-pdf-pages"
     ) {
-      const target = normSlug.replace(/^\//, "") as PdfEditorRouteTarget;
+      const target = normSlug as PdfEditorRouteTarget;
       return (
         <PdfPageEditorWorkspace
           targetRoute={target}

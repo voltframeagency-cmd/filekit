@@ -187,7 +187,6 @@ export const IMAGE_CONVERSION_ROUTES: Record<string, ImageConversionRouteConfig>
   "/image-to-webp": {
     slug: "/image-to-webp",
     mode: "FIXED_PAIR",
-    expectedInputFormat: "image/jpeg",
     fixedOutputFormat: "image/webp",
     navigationLabel: "Image to WebP",
     h1: "Convert Image to WebP",

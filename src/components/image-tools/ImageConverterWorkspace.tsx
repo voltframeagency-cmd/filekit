@@ -278,7 +278,7 @@ export default function ImageConverterWorkspace({ routeConfig, language: propLan
           <div className="flex flex-col items-center justify-center border-2 border-dashed border-fk-border rounded-fk-lg p-10 text-center hover:border-fk-primary transition-colors cursor-pointer relative">
             <input
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/jpeg,image/png,image/webp,image/avif,image/bmp,image/gif,image/heic,image/heif,image/x-icon,.jpg,.jpeg,.png,.webp,.avif,.bmp,.gif,.heic,.heif,.ico"
               onChange={handleFileSelect}
               className="absolute inset-0 opacity-0 cursor-pointer"
             />

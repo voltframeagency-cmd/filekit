@@ -77,9 +77,13 @@ export default function PdfToImageWorkspace({ config }: PdfToImageWorkspaceProps
       const info = await PdfRasterizationPreflight.inspect(buffer);
       setPreflightInfo(info);
       if (!info.isValid) {
+        setFile(null);
+        setPreflightInfo(null);
         setErrorMsg(info.error || "Selected PDF file is invalid or encrypted.");
       }
     } catch {
+      setFile(null);
+      setPreflightInfo(null);
       setErrorMsg("Could not read the selected PDF file.");
     } finally {
       setIsPreflighting(false);

@@ -36,7 +36,7 @@ import { SupportedLocale } from "@/config/i18n/locales";
 
 // Configure pdfjs-dist worker location
 if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 }
 
 export interface PdfPageEditorWorkspaceProps {
@@ -126,9 +126,7 @@ export const PdfPageEditorWorkspace: React.FC<PdfPageEditorWorkspaceProps> = ({
         if (!pdfProxiesRef.current[docIdx]) {
           try {
             const loadingTask = pdfjsLib.getDocument({
-              data: allDocs[docIdx].buffer,
-              cMapUrl: `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/cmaps/`,
-              cMapPacked: true,
+              data: allDocs[docIdx].buffer.slice(),
             });
             const proxy = await loadingTask.promise;
             pdfProxiesRef.current[docIdx] = proxy;

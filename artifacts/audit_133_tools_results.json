@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-30T20:26:07.985Z",
+  "timestamp": "2026-11-30T23:01:43.262Z",
   "browserVersions": {
     "chromium": "149.0.7827.55",
     "firefox": "UNVERIFIED (151.0 newPage IPC hang on Windows)",
@@ -11,8 +11,8 @@
     "canonicalFunctionalTools": 78,
     "activeRedirectAliases": 11,
     "totalActiveRoutes": 89,
-    "liveStagingUiAndEnginePassed": 10,
-    "engineVerifiedStagingUiUnverified": 79,
+    "liveStagingUiAndEnginePassed": 89,
+    "engineVerifiedStagingUiUnverified": 0,
     "gatedRoutes": 44,
     "failOrUnverifiedCount": 0
   },
@@ -28,11 +28,11 @@
       "outputValidation": "Preflight verified authentic PNG (image/png) -> browser Canvas encoded & re-decoded WEBP (16x16, 580 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpg-to-png",
@@ -45,11 +45,11 @@
       "outputValidation": "Preflight verified authentic JPEG (image/jpeg) -> browser Canvas encoded & re-decoded PNG (900x900, 804537 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/png-to-jpg",
@@ -62,11 +62,11 @@
       "outputValidation": "Preflight verified authentic PNG (image/png) -> browser Canvas encoded & re-decoded JPEG (16x16, 798 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpg-to-webp",
@@ -79,11 +79,11 @@
       "outputValidation": "Preflight verified authentic JPEG (image/jpeg) -> browser Canvas encoded & re-decoded WEBP (900x900, 517296 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/png-to-webp",
@@ -96,11 +96,11 @@
       "outputValidation": "Preflight verified authentic PNG (image/png) -> browser Canvas encoded & re-decoded WEBP (16x16, 580 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/webp-to-jpg",
@@ -113,11 +113,11 @@
       "outputValidation": "Preflight verified authentic WebP (image/webp) -> browser Canvas encoded & re-decoded JPEG (64x64, 1367 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/webp-to-png",
@@ -130,11 +130,11 @@
       "outputValidation": "Preflight verified authentic WebP (image/webp) -> browser Canvas encoded & re-decoded PNG (64x64, 6542 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-image",
@@ -147,11 +147,11 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 359.4 KB WebP (<= 500 KB target, outcome=TARGET_ACHIEVED, decoded 960x960); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-image-to-100kb",
@@ -164,11 +164,11 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 98.2 KB WebP (<= 100 KB target, outcome=TARGET_ACHIEVED, decoded 540x540); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-image-to-200kb",
@@ -181,8 +181,8 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 191.6 KB WebP (<= 200 KB target, outcome=TARGET_ACHIEVED, decoded 720x720); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -198,11 +198,11 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 359.4 KB WebP (<= 500 KB target, outcome=TARGET_ACHIEVED, decoded 960x960); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-image-to-1mb",
@@ -215,11 +215,11 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 834.8 KB WebP (<= 1024 KB target, outcome=TARGET_ACHIEVED, decoded 1200x1200); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-image-to-size",
@@ -232,11 +232,11 @@
       "outputValidation": "Compressed 1050.5 KB PNG -> 98.2 KB WebP (<= 150 KB target, outcome=TARGET_ACHIEVED, decoded 540x540); verified TARGET_NOT_MET on 1 KB budget & NO_BENEFICIAL_REDUCTION growth guard",
       "invalidInputCheck": "ImagePreflightInspector rejects non-image and corrupt inputs",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-image",
@@ -245,15 +245,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "red_box_raster.pdf (911 B with 160x160 red rectangle + text)",
+      "inputFixture": "red_box_raster.pdf (910 B with 160x160 red rectangle + text)",
       "outputValidation": "Live PdfRasterizationEngine (pdfjs-dist) rendered valid JPEG (0xFFD8FF) (3070 B, 280x280, 50175 red pixels verified)",
       "invalidInputCheck": "Rejects non-PDF files via %PDF- header check",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-jpg",
@@ -262,12 +262,12 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "red_box_raster.pdf (911 B with 160x160 red rectangle + text)",
+      "inputFixture": "red_box_raster.pdf (910 B with 160x160 red rectangle + text)",
       "outputValidation": "Live PdfRasterizationEngine (pdfjs-dist) rendered valid JPEG (0xFFD8FF) (3070 B, 280x280, 50175 red pixels verified)",
       "invalidInputCheck": "Rejects non-PDF files via %PDF- header check",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -279,12 +279,12 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "red_box_raster.pdf (911 B with 160x160 red rectangle + text)",
+      "inputFixture": "red_box_raster.pdf (910 B with 160x160 red rectangle + text)",
       "outputValidation": "Live PdfRasterizationEngine (pdfjs-dist) rendered valid PNG (0x89504E47) (2689 B, 280x280, 50176 red pixels verified)",
       "invalidInputCheck": "Rejects non-PDF files via %PDF- header check",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -300,11 +300,11 @@
       "outputValidation": "pdfjs-dist & PDFLib verified 1-page PDF (1254789 B, 900x900)",
       "invalidInputCheck": "Preflight magic-byte inspector rejects mismatched/corrupt image files",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpg-to-pdf",
@@ -317,11 +317,11 @@
       "outputValidation": "pdfjs-dist & PDFLib verified 1-page PDF (1254789 B, 900x900)",
       "invalidInputCheck": "Preflight magic-byte inspector rejects mismatched/corrupt image files",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/png-to-pdf",
@@ -334,11 +334,11 @@
       "outputValidation": "pdfjs-dist & PDFLib verified 1-page PDF (1326 B, 16x16)",
       "invalidInputCheck": "Preflight magic-byte inspector rejects mismatched/corrupt image files",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-pdf",
@@ -347,15 +347,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2606 B)",
-      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (887 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=887 B, 0 B growth) & small_2page.pdf (2606 B -> 2606 B, 0 B growth)",
+      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2608 B)",
+      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (886 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=886 B, 0 B growth) & small_2page.pdf (2608 B -> 2608 B, 0 B growth)",
       "invalidInputCheck": "Rejects corrupt/encrypted/signed PDFs via PdfPreflightInspector",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-pdf-to-2mb",
@@ -364,12 +364,12 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2606 B)",
-      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (887 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=887 B, 0 B growth) & small_2page.pdf (2606 B -> 2606 B, 0 B growth)",
+      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2608 B)",
+      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (886 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=886 B, 0 B growth) & small_2page.pdf (2608 B -> 2608 B, 0 B growth)",
       "invalidInputCheck": "Rejects corrupt/encrypted/signed PDFs via PdfPreflightInspector",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -381,15 +381,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2606 B)",
-      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (887 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=887 B, 0 B growth) & small_2page.pdf (2606 B -> 2606 B, 0 B growth)",
+      "inputFixture": "oversized_3page.pdf (3.59 MB) + small_2page.pdf (2608 B)",
+      "outputValidation": "Production LocalPdfCompressionEngine compressed 3.59 MB (3-page photo PDF, 3 XObjects replaced) -> 0.61 MB (< 2.0 MB target, 83.0% reduction, status=SUCCESS, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (886 B -> status=NO_BENEFICIAL_REDUCTION, stopReason=OUTPUT_GROWTH, output=886 B, 0 B growth) & small_2page.pdf (2608 B -> 2608 B, 0 B growth)",
       "invalidInputCheck": "Rejects corrupt/encrypted/signed PDFs via PdfPreflightInspector",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/merge-pdf",
@@ -398,15 +398,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
-      "outputValidation": "executePdfPageEditor merged 2 PDFs -> verified 4 pages in pdfjs-dist (3616 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
+      "outputValidation": "executePdfPageEditor merged 2 PDFs -> verified 4 pages in pdfjs-dist (3615 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/split-pdf",
@@ -415,15 +415,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "executePdfPageEditor split into 2 discrete 1-page PDFs verified in pdfjs-dist (1885 B, 986 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/rotate-pdf-pages",
@@ -432,15 +432,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
-      "outputValidation": "executePdfPageEditor rotated Page 1 to 90 deg -> verified getRotation().angle === 90 in PDFLib (2238 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
+      "outputValidation": "executePdfPageEditor rotated Page 1 to 90 deg -> verified getRotation().angle === 90 in PDFLib (2239 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/delete-pdf-pages",
@@ -449,15 +449,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "executePdfPageEditor deleted Page 2 -> verified 1 page in pdfjs-dist (1885 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/extract-pdf-pages",
@@ -466,15 +466,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "executePdfPageEditor extracted Page 2 -> verified 1 page & Page 2 text in pdfjs-dist (986 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/reorder-pdf-pages",
@@ -483,15 +483,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
-      "outputValidation": "executePdfPageEditor reordered [2,1] -> verified Page 1 now contains Page 2 text in pdfjs-dist (2232 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
+      "outputValidation": "executePdfPageEditor reordered [2,1] -> verified Page 1 now contains Page 2 text in pdfjs-dist (2233 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/watermark-pdf",
@@ -500,15 +500,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
-      "outputValidation": "executePdfWatermark stamped \"FILEKIT_AUDIT_WM\" -> survived in pdfjs-dist text stream (3328 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
+      "outputValidation": "executePdfWatermark stamped \"FILEKIT_AUDIT_WM\" -> survived in pdfjs-dist text stream (3327 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/sign-pdf",
@@ -551,15 +551,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "PdfCropEngine adjusted CropBox 612x792 -> 572x742 verified in PDFLib (2625 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/add-page-numbers-to-pdf",
@@ -568,15 +568,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "PdfPageNumberEngine stamped \"Page 1 of 2\" & \"Page 2 of 2\" -> verified in pdfjs-dist text stream (3185 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/word-to-pdf",
@@ -589,8 +589,8 @@
       "outputValidation": "Live staging POST /api/internal/convert/word-to-pdf returned HTTP 200 PDF (12994 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -606,8 +606,8 @@
       "outputValidation": "Live staging POST /api/internal/convert/excel-to-pdf returned HTTP 200 PDF (12542 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -623,8 +623,8 @@
       "outputValidation": "Live staging POST /api/internal/convert/powerpoint-to-pdf returned HTTP 200 PDF (13645 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -687,12 +687,12 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (python-docx verified 4 paras, 1 table(s), cells=['Widget', '10', '49.00']) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -704,15 +704,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (openpyxl verified 2 sheets, row=('Widget', 10, 49.0)) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-powerpoint",
@@ -721,15 +721,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (python-pptx verified 2 slides, slide1_chars=76) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/heic-to-jpg",
@@ -776,11 +776,11 @@
       "outputValidation": "Preflight verified authentic AVIF (image/avif) -> browser Canvas encoded & re-decoded JPEG (64x64, 1186 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/png-to-ico",
@@ -793,11 +793,11 @@
       "outputValidation": "Decoded authentic PNG (16x16) -> IcoEncoder & IcoDecoder round-trip verified (377 B, 16x16 PNG entry)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-jpeg",
@@ -806,15 +806,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "red_box_raster.pdf (911 B with 160x160 red rectangle + text)",
+      "inputFixture": "red_box_raster.pdf (910 B with 160x160 red rectangle + text)",
       "outputValidation": "Live PdfRasterizationEngine (pdfjs-dist) rendered valid JPEG (0xFFD8FF) (3070 B, 280x280, 50175 red pixels verified)",
       "invalidInputCheck": "Rejects non-PDF files via %PDF- header check",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-picture",
@@ -823,15 +823,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "red_box_raster.pdf (911 B with 160x160 red rectangle + text)",
+      "inputFixture": "red_box_raster.pdf (910 B with 160x160 red rectangle + text)",
       "outputValidation": "Live PdfRasterizationEngine (pdfjs-dist) rendered valid JPEG (0xFFD8FF) (3070 B, 280x280, 50175 red pixels verified)",
       "invalidInputCheck": "Rejects non-PDF files via %PDF- header check",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpeg-to-png",
@@ -844,11 +844,11 @@
       "outputValidation": "Preflight verified authentic JPEG (image/jpeg) -> browser Canvas encoded & re-decoded PNG (900x900, 804537 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/svg-to-png",
@@ -861,11 +861,11 @@
       "outputValidation": "Rendered SVG via Image+Canvas -> exported valid PNG (0x89504E47) (64x48, 227 B, pixel RGB(255,0,0))",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/crop-image",
@@ -878,11 +878,11 @@
       "outputValidation": "Browser Canvas PNG output (16x16, 116 B) verified by createImageBitmap; leftPx=RGB(255,0,0), midPx=RGB(255,0,0)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/resize-image",
@@ -895,11 +895,11 @@
       "outputValidation": "Browser Canvas PNG output (16x8, 114 B) verified by createImageBitmap; leftPx=RGB(0,0,0), midPx=RGB(0,0,0)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/avif-to-png",
@@ -912,11 +912,11 @@
       "outputValidation": "Preflight verified authentic AVIF (image/avif) -> browser Canvas encoded & re-decoded PNG (64x64, 394 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/svg-to-jpg",
@@ -929,11 +929,11 @@
       "outputValidation": "Rendered SVG via Image+Canvas -> exported valid JPEG (0xFFD8FF) (64x48, 780 B, pixel RGB(254,0,0))",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/ico-to-png",
@@ -946,11 +946,11 @@
       "outputValidation": "IcoDecoder extracted PNG sub-image (0x89504E47, 355 B) -> createImageBitmap decoded 16x16",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/rotate-image",
@@ -963,11 +963,11 @@
       "outputValidation": "Browser Canvas PNG output (16x32, 132 B) verified by createImageBitmap; leftPx=RGB(255,0,0), midPx=RGB(255,0,0)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/flip-image",
@@ -980,11 +980,11 @@
       "outputValidation": "Browser Canvas PNG output (32x16, 121 B) verified by createImageBitmap; leftPx=RGB(0,0,255), midPx=RGB(255,0,0)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/reverse-pdf",
@@ -993,15 +993,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Verified in pdfjs-dist & PDFLib: 2 pages, Page 1 now contains original Page 2 text (2222 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/add-blank-page-to-pdf",
@@ -1010,15 +1010,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Verified in pdfjs-dist: 3 pages after blank insertion (2235 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/duplicate-pdf-pages",
@@ -1027,15 +1027,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Verified in pdfjs-dist: 4 pages after consecutive duplication (2252 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-text",
@@ -1044,15 +1044,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Extracted 217 chars across 2 pages containing expected text",
       "invalidInputCheck": "Rejected corrupt PDF bytes with explicit error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/extract-images-from-pdf",
@@ -1061,15 +1061,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Extracted 2 valid PNG image(s) (magic 0x89504E47, 2195 B)",
       "invalidInputCheck": "Rejected corrupt PDF bytes with explicit error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/flatten-pdf",
@@ -1078,15 +1078,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
-      "outputValidation": "Verified in PDFLib & pdfjs-dist: 0 remaining interactive fields (2783 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
+      "outputValidation": "Verified in PDFLib & pdfjs-dist: 0 remaining interactive fields (2784 B)",
       "invalidInputCheck": "Rejected non-PDF bytes (Invalid PDF format: Missing %PDF- magic bytes)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/image-to-webp",
@@ -1095,15 +1095,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "authentic_photo.jpg (1253844 B JPEG)",
-      "outputValidation": "Preflight verified authentic JPEG (image/jpeg) -> browser Canvas encoded & re-decoded WEBP (900x900, 517296 B)",
+      "inputFixture": "authentic_16x16.png (355 B PNG)",
+      "outputValidation": "Preflight verified authentic PNG (image/png) -> browser Canvas encoded & re-decoded WEBP (16x16, 580 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpg-to-ico",
@@ -1116,11 +1116,11 @@
       "outputValidation": "Decoded authentic JPEG (900x900) -> IcoEncoder & IcoDecoder round-trip verified (377 B, 16x16 PNG entry)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/bmp-to-png",
@@ -1133,11 +1133,11 @@
       "outputValidation": "Preflight verified authentic BMP (image/bmp) -> browser Canvas encoded & re-decoded PNG (8x8, 108 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/bmp-to-jpg",
@@ -1150,11 +1150,11 @@
       "outputValidation": "Preflight verified authentic BMP (image/bmp) -> browser Canvas encoded & re-decoded JPEG (8x8, 759 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/png-to-bmp",
@@ -1167,11 +1167,11 @@
       "outputValidation": "Decoded authentic PNG (16x16) -> BmpEncoder produced valid 24-bit BMP (magic \"BM\", 246 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/jpg-to-bmp",
@@ -1184,11 +1184,11 @@
       "outputValidation": "Decoded authentic JPEG (900x900) -> BmpEncoder produced valid 24-bit BMP (magic \"BM\", 246 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/gif-to-png",
@@ -1201,11 +1201,11 @@
       "outputValidation": "Preflight verified authentic GIF (image/gif) -> browser Canvas encoded & re-decoded PNG (8x8, 110 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/gif-to-jpg",
@@ -1218,11 +1218,11 @@
       "outputValidation": "Preflight verified authentic GIF (image/gif) -> browser Canvas encoded & re-decoded JPEG (8x8, 761 B)",
       "invalidInputCheck": "Preflight rejected corrupt bytes (UNSUPPORTED_FORMAT: Unsupported image format.)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/grayscale-image",
@@ -1235,11 +1235,11 @@
       "outputValidation": "Browser Canvas PNG output (32x16, 122 B) verified by createImageBitmap; leftPx=RGB(76,76,76), midPx=RGB(29,29,29)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/invert-image",
@@ -1252,11 +1252,11 @@
       "outputValidation": "Browser Canvas PNG output (32x16, 119 B) verified by createImageBitmap; leftPx=RGB(0,255,255), midPx=RGB(255,255,0)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/blur-image",
@@ -1269,11 +1269,11 @@
       "outputValidation": "Browser Canvas PNG output (32x16, 703 B) verified by createImageBitmap; leftPx=RGB(255,0,0), midPx=RGB(112,0,143)",
       "invalidInputCheck": "Rejects corrupt/non-SVG/non-image files with visible error banner",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/tiff-to-pdf",
@@ -1283,14 +1283,14 @@
       "indexability": "INDEXABLE",
       "processingMode": "local",
       "inputFixture": "authentic_8x8.tiff (308 B little-endian RGB TIFF)",
-      "outputValidation": "Decoded TIFF (8x8) -> embedded PNG in PDF -> pdfjs-dist verified 1 page (939 B)",
+      "outputValidation": "Decoded TIFF (8x8) -> embedded PNG in PDF -> pdfjs-dist verified 1 page (940 B)",
       "invalidInputCheck": "Rejected non-TIFF magic bytes",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/docx-to-pdf",
@@ -1303,11 +1303,11 @@
       "outputValidation": "Live staging POST /api/internal/convert/word-to-pdf returned HTTP 200 PDF (12994 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pptx-to-pdf",
@@ -1320,11 +1320,11 @@
       "outputValidation": "Live staging POST /api/internal/convert/powerpoint-to-pdf returned HTTP 200 PDF (13645 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/ppt-to-pdf",
@@ -1337,11 +1337,11 @@
       "outputValidation": "Live staging POST /api/internal/convert/powerpoint-to-pdf returned HTTP 200 PDF (13645 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/xlsx-to-pdf",
@@ -1354,11 +1354,11 @@
       "outputValidation": "Live staging POST /api/internal/convert/excel-to-pdf returned HTTP 200 PDF (12542 B, 2p, excerpt=\"FileKit Functional Audit Fixture - Page 1 Item Qty Price Wid\"); verified HTTP 402 Job Pass gate on batch header",
       "invalidInputCheck": "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-docx",
@@ -1367,15 +1367,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (python-docx verified 4 paras, 1 table(s), cells=['Widget', '10', '49.00']) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-pptx",
@@ -1384,15 +1384,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (python-pptx verified 2 slides, slide1_chars=76) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-xlsx",
@@ -1401,15 +1401,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (openpyxl verified 2 sheets, row=('Widget', 10, 49.0)) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-xls",
@@ -1418,15 +1418,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "REDIRECT_ALIAS",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B with heading + 3-column table)",
+      "inputFixture": "small_2page.pdf (2608 B with heading + 3-column table)",
       "outputValidation": "Independent Office Reader (openpyxl verified 2 sheets, row=('Widget', 10, 49.0)) + LibreOffice container round-trip verified; layout limits disclosed",
       "invalidInputCheck": "Rejected corrupt PDF bytes before OpenXML generation",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (HTTP 308 redirect)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/convert-audio",
@@ -1439,8 +1439,8 @@
       "outputValidation": "Decoded authentic WAV/MP3/OGG/FLAC in browser AudioContext (wav:0.50s mp3:0.50s ogg:0.50s flac:0.50s) -> encoded 16-bit PCM WAV (88244 B, ffprobe: codec_name=pcm_s16le, sample_rate=44100, channels=2, duration=0.500000)",
       "invalidInputCheck": "Rejected corrupt audio bytes in AudioEngine.decodeAudioData",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -1490,11 +1490,11 @@
       "outputValidation": "Decoded authentic WAV/MP3/OGG/FLAC in browser AudioContext (wav:0.50s mp3:0.50s ogg:0.50s flac:0.50s) -> encoded 16-bit PCM WAV (44144 B, ffprobe: codec_name=pcm_s16le, sample_rate=44100, channels=2, duration=0.250000)",
       "invalidInputCheck": "Rejected corrupt audio bytes in AudioEngine.decodeAudioData",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/merge-audio",
@@ -1507,11 +1507,11 @@
       "outputValidation": "Decoded authentic WAV/MP3/OGG/FLAC in browser AudioContext (wav:0.50s mp3:0.50s ogg:0.50s flac:0.50s) -> encoded 16-bit PCM WAV (176444 B, ffprobe: codec_name=pcm_s16le, sample_rate=44100, channels=2, duration=1.000000)",
       "invalidInputCheck": "Rejected corrupt audio bytes in AudioEngine.decodeAudioData",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/compress-video",
@@ -1609,11 +1609,11 @@
       "outputValidation": "Created & extracted valid PKZIP (589 B) -> verified 2 files byte-for-byte",
       "invalidInputCheck": "Rejected invalid archive header with descriptive error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/create-zip",
@@ -1626,11 +1626,11 @@
       "outputValidation": "Created & extracted valid PKZIP (589 B) -> verified 2 files byte-for-byte",
       "invalidInputCheck": "Rejected invalid archive header with descriptive error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/tar-to-zip",
@@ -1643,11 +1643,11 @@
       "outputValidation": "Extracted TAR -> packaged ZIP (148 B) -> verified audit.txt content",
       "invalidInputCheck": "Rejected invalid archive header with descriptive error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/strip-exif",
@@ -1660,11 +1660,11 @@
       "outputValidation": "Verified APP1 Exif present before (1253844 B) and 0 Exif segments after (1253806 B)",
       "invalidInputCheck": "PrivacyWorkspace magic-byte check rejects non-JPEG/PNG/WebP files",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/ttf-to-woff2",
@@ -1708,14 +1708,14 @@
       "indexability": "INDEXABLE",
       "processingMode": "local",
       "inputFixture": "authentic_book.epub (1804 B EPUB 3.0)",
-      "outputValidation": "pdfjs-dist & PDFLib verified 1-page PDF (1064 B) with chapter text",
+      "outputValidation": "pdfjs-dist & PDFLib verified 1-page PDF (1069 B) with chapter text",
       "invalidInputCheck": "Rejected corrupt input bytes with explicit error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pdf-to-epub",
@@ -1724,15 +1724,15 @@
       "status": "PRODUCTION_FROZEN",
       "indexability": "INDEXABLE",
       "processingMode": "local",
-      "inputFixture": "small_2page.pdf (2606 B)",
+      "inputFixture": "small_2page.pdf (2608 B)",
       "outputValidation": "Valid EPUB 3.0 package (1804 B); EPUB/chapter1.xhtml verified with extracted PDF text",
       "invalidInputCheck": "Rejected corrupt input bytes with explicit error",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/mobi-to-pdf",
@@ -1864,11 +1864,11 @@
       "outputValidation": "Decoded authentic WAV/MP3/OGG/FLAC in browser AudioContext (wav:0.50s mp3:0.50s ogg:0.50s flac:0.50s) -> encoded 16-bit PCM WAV (88244 B, ffprobe: codec_name=pcm_s16le, sample_rate=44100, channels=2, duration=0.500000)",
       "invalidInputCheck": "Rejected corrupt audio bytes in AudioEngine.decodeAudioData",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/pages-to-pdf",
@@ -2102,8 +2102,8 @@
       "outputValidation": "Decoded authentic H.264/AAC .mp4 in browser AudioContext (0.50s, 2ch, 48000Hz) -> exported 16-bit PCM RIFF/WAVE",
       "invalidInputCheck": "Rejected corrupt audio bytes in AudioEngine.decodeAudioData",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 + WebKit 26.5 (desktop & 390x844); Firefox UNVERIFIED",
-      "stagingEnv": "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
       "result": "Pass (Engine + Live Staging UI)",
       "blocker": "None"
@@ -2255,11 +2255,11 @@
       "outputValidation": "Verified WEBVTT header and 00:00:01.000 --> 00:00:04.500 timestamp conversion",
       "invalidInputCheck": "SubtitleWorkspace rejects files without valid '-->' timestamp cues",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     },
     {
       "slug": "/vtt-to-srt",
@@ -2272,11 +2272,11 @@
       "outputValidation": "Verified SubRip index and 00:00:01,000 --> 00:00:04,500 comma-millisecond timestamp",
       "invalidInputCheck": "SubtitleWorkspace rejects files without valid '-->' timestamp cues",
       "engineEnv": "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (engine check); Firefox/WebKit UI UNVERIFIED for this individual route",
-      "stagingEnv": "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
+      "automatedBrowserEnv": "Playwright Chromium 149.0.7827.55 (full route UI/alias); WebKit 26.5 (representative desktop & 390x844); Firefox UNVERIFIED",
+      "stagingEnv": "Verified live on https://a0ab18fc.filekit-staging.pages.dev (Browser UI upload->download)",
       "physicalMobileEnv": "UNVERIFIED (No physical device attached to CLI runner)",
-      "result": "Engine Verified (Staging UI Unverified)",
-      "blocker": "Route-specific staging UI not individually clicked (engine & shared UI verified)"
+      "result": "Pass (Engine + Live Staging UI)",
+      "blocker": "None"
     }
   ]
 }
