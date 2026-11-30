@@ -81,11 +81,47 @@ async function prepareFixtures() {
   const wavPath = path.join(TMP_DIR, "authentic_440hz.wav");
   const mp3Path = path.join(TMP_DIR, "authentic_440hz.mp3");
   const mp4Path = path.join(TMP_DIR, "authentic_av.mp4");
+  const jpgSourcePngPath = path.join(TMP_DIR, "jpg_source_900.png");
+  const largeJpgPath = path.join(TMP_DIR, "oversized_photo_900.jpg");
+  fs.writeFileSync(jpgSourcePngPath, createGenuinePngFixture(900, 900));
+  execFileSync("ffmpeg", ["-y", "-i", jpgSourcePngPath, "-q:v", "1", largeJpgPath], { stdio: "ignore" });
+  const largeJpgBytes = new Uint8Array(fs.readFileSync(largeJpgPath));
+
+  // > 2.5 MB 3-page photo PDF for /compress-pdf-to-2mb live E2E
+  const oversizedDoc = await PDFLib.PDFDocument.create();
+  const oversizedFont = await oversizedDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  for (let p = 1; p <= 3; p++) {
+    const comPayload = [0xff, 0xfe, 0x00, 0x06, 0x50, 0x30 + p, 0x00, 0x00];
+    const mutatedJpg = new Uint8Array(largeJpgBytes.length + comPayload.length);
+    mutatedJpg.set(largeJpgBytes.subarray(0, 2), 0);
+    mutatedJpg.set(comPayload, 2);
+    mutatedJpg.set(largeJpgBytes.subarray(2), 2 + comPayload.length);
+    const img = await oversizedDoc.embedJpg(mutatedJpg);
+    const page = oversizedDoc.addPage([612, 792]);
+    page.drawText(`Staging Above-Target PDF Compression - Page ${p}`, { x: 40, y: 740, size: 14, font: oversizedFont });
+    page.drawImage(img, { x: 40, y: 120, width: 500, height: 500 });
+  }
+  const oversizedPdfBytes = await oversizedDoc.save({ useObjectStreams: false });
+  if (oversizedPdfBytes.byteLength <= 2 * 1024 * 1024) {
+    throw new Error(`oversizedPdfBytes (${oversizedPdfBytes.byteLength} B) must exceed 2 MB`);
+  }
+  const oversizedPdfPath = path.join(TMP_DIR, "oversized_3page.pdf");
+  fs.writeFileSync(oversizedPdfPath, oversizedPdfBytes);
+
+  // Colored rectangle 1-page PDF for /pdf-to-jpg real rasterization pixel verification
+  const redDoc = await PDFLib.PDFDocument.create();
+  const redFont = await redDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const redPage = redDoc.addPage([200, 200]);
+  redPage.drawRectangle({ x: 20, y: 20, width: 160, height: 160, color: PDFLib.rgb(1, 0, 0) });
+  redPage.drawText("FileKit Raster Audit", { x: 30, y: 10, size: 12, font: redFont });
+  const redBoxPdfPath = path.join(TMP_DIR, "red_box.pdf");
+  fs.writeFileSync(redBoxPdfPath, await redDoc.save());
+
   execFileSync("ffmpeg", ["-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.5", "-ar", "44100", "-ac", "1", "-c:a", "pcm_s16le", wavPath], { stdio: "ignore" });
   execFileSync("ffmpeg", ["-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.5", "-ar", "44100", "-ac", "1", "-c:a", "libmp3lame", "-b:a", "128k", mp3Path], { stdio: "ignore" });
   execFileSync("ffmpeg", ["-y", "-f", "lavfi", "-i", "color=c=blue:s=160x120:d=0.5", "-f", "lavfi", "-i", "sine=frequency=440:duration=0.5", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", mp4Path], { stdio: "ignore" });
 
-  return { pngPath, pdfPath, wavPath, mp3Path, mp4Path };
+  return { pngPath, pdfPath, oversizedPdfPath, redBoxPdfPath, wavPath, mp3Path, mp4Path };
 }
 
 async function verifyBrowser(name: "Chromium" | "Firefox" | "WebKit", launcher: typeof chromium, fixtures: Awaited<ReturnType<typeof prepareFixtures>>, mobileViewport = false) {
@@ -214,6 +250,74 @@ async function verifyBrowser(name: "Chromium" | "Firefox" | "WebKit", launcher: 
       await exportMp4WavBtn.click();
       const dlMp4WavLink = page.locator('a[download$=".wav"]');
       await dlMp4WavLink.waitFor({ state: "visible", timeout: 20000 });
+    }
+
+    // 8. Live E2E: /compress-pdf-to-2mb (>2.5 MB 3-page photo PDF -> <2.0 MB downloaded PDF)
+    console.log(`[${name}] Step 8: /compress-pdf-to-2mb...`);
+    await page.goto(`${BASE_URL}/compress-pdf-to-2mb`, { waitUntil: "load" });
+    await page.waitForTimeout(600);
+    const pdfCompInput = page.locator('input[type="file"]');
+    await pdfCompInput.waitFor({ state: "attached", timeout: 15000 });
+    await pdfCompInput.setInputFiles(fixtures.oversizedPdfPath);
+    const compressPdfBtn = page.locator('button:has-text("Compress")').last();
+    await compressPdfBtn.waitFor({ state: "visible", timeout: 15000 });
+    await compressPdfBtn.click();
+    const dlPdfBtn = page.locator('button:not([disabled]):has-text("Download")').first();
+    await dlPdfBtn.waitFor({ state: "visible", timeout: 45000 });
+    const pdfDownloadPromise = page.waitForEvent("download", { timeout: 15000 });
+    await dlPdfBtn.click();
+    const pdfDownload = await pdfDownloadPromise;
+    const dlPdfTmp = path.join(TMP_DIR, `dl_${name}_${mobileViewport ? "m_" : ""}compressed.pdf`);
+    await pdfDownload.saveAs(dlPdfTmp);
+    const compressedPdfBytes = new Uint8Array(fs.readFileSync(dlPdfTmp));
+    const origPdfSize = fs.statSync(fixtures.oversizedPdfPath).size;
+    if (compressedPdfBytes.byteLength >= 2 * 1024 * 1024 || compressedPdfBytes.byteLength >= origPdfSize) {
+      throw new Error(`[${name}] /compress-pdf-to-2mb did not shrink ${origPdfSize} B below 2 MB (got ${compressedPdfBytes.byteLength} B)`);
+    }
+    const reloadedCompPdf = await PDFLib.PDFDocument.load(compressedPdfBytes);
+    if (reloadedCompPdf.getPageCount() !== 3) {
+      throw new Error(`[${name}] /compress-pdf-to-2mb output page count ${reloadedCompPdf.getPageCount()} !== 3`);
+    }
+
+    // 9. Live E2E: /pdf-to-jpg (1-page red-box PDF -> downloaded JPEG with red pixels > 0)
+    console.log(`[${name}] Step 9: /pdf-to-jpg...`);
+    await page.goto(`${BASE_URL}/pdf-to-jpg`, { waitUntil: "load" });
+    await page.waitForTimeout(600);
+    const pdfJpgInput = page.locator('input[type="file"]');
+    await pdfJpgInput.waitFor({ state: "attached", timeout: 15000 });
+    await pdfJpgInput.setInputFiles(fixtures.redBoxPdfPath);
+    const convertPdfJpgBtn = page.getByRole("button", { name: /Convert PDF to JPG/i });
+    await convertPdfJpgBtn.waitFor({ state: "visible", timeout: 15000 });
+    await convertPdfJpgBtn.click();
+    const dlRasterBtn = page.getByRole("button", { name: /^Download Image$|^Download$/i }).first();
+    await dlRasterBtn.waitFor({ state: "visible", timeout: 25000 });
+    const imgDownloadPromise = page.waitForEvent("download", { timeout: 15000 });
+    await dlRasterBtn.click();
+    const imgDownload = await imgDownloadPromise;
+    const dlJpgTmp = path.join(TMP_DIR, `dl_${name}_${mobileViewport ? "m_" : ""}page1.jpg`);
+    await imgDownload.saveAs(dlJpgTmp);
+    const jpgBytes = new Uint8Array(fs.readFileSync(dlJpgTmp));
+    if (jpgBytes.byteLength < 100 || jpgBytes[0] !== 0xff || jpgBytes[1] !== 0xd8 || jpgBytes[2] !== 0xff) {
+      throw new Error(`[${name}] /pdf-to-jpg downloaded file lacks valid JPEG 0xFFD8FF header`);
+    }
+    const redPixelCheck = await page.evaluate(async (arr) => {
+      const blob = new Blob([new Uint8Array(arr)], { type: "image/jpeg" });
+      const bmp = await createImageBitmap(blob);
+      const canvas = document.createElement("canvas");
+      canvas.width = bmp.width;
+      canvas.height = bmp.height;
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(bmp, 0, 0);
+      bmp.close();
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let redCount = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (data[i] > 180 && data[i + 1] < 60 && data[i + 2] < 60) redCount++;
+      }
+      return { width: canvas.width, height: canvas.height, redCount };
+    }, Array.from(jpgBytes));
+    if (redPixelCheck.redCount < 50) {
+      throw new Error(`[${name}] /pdf-to-jpg rendered output lacked expected red pixels from PDF content: ${JSON.stringify(redPixelCheck)}`);
     }
 
     console.log(`✓ [${name} ${version}${mobileViewport ? " mobile 390x844" : ""}] Live staging checks passed! (${audioNote})`);

@@ -113,7 +113,7 @@ export async function verifyPdfEditorOutput(
 
   try {
     loadingTask = pdfjsLib.getDocument({
-      data: fileData,
+      data: fileData.slice(),
       cMapUrl: `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/cmaps/`,
       cMapPacked: true,
     });

@@ -8,8 +8,6 @@ import {
   PdfRasterizationOutcome
 } from "./types";
 
-import * as PDFLib from "pdf-lib";
-
 export interface RasterizePdfOptions {
   file: File;
   selectedPageNumbers: number[];
@@ -82,107 +80,110 @@ export class PdfRasterizationEngine {
     const zipEntries: ZipEntry[] = [];
     let totalSizeBytes = 0;
 
-    const pdfDoc = await PDFLib.PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
+    const pdfjsLib = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    if (typeof window !== "undefined" && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+    }
+    const pdfjsDoc = await pdfjsLib.getDocument({
+      data: new Uint8Array(arrayBuffer).slice(0),
+      useSystemFonts: true,
+      disableFontFace: true
+    }).promise;
 
-    for (let index = 0; index < selectedPageNumbers.length; index++) {
-      if (signal?.aborted) {
-        // Cleanup already created URLs before throwing cancellation
-        renderedPages.forEach((p) => {
-          if (typeof window !== "undefined" && p.previewUrl) {
-            URL.revokeObjectURL(p.previewUrl);
-          }
-        });
-        throw new Error("CANCELLED_BY_ABORT_SIGNAL");
-      }
-
-      const pageNum = selectedPageNumbers[index];
-      if (onProgress) {
-        onProgress(index + 1, selectedPageNumbers.length);
-      }
-
-      try {
-        const singlePageDoc = await PDFLib.PDFDocument.create();
-        const [copiedPage] = await singlePageDoc.copyPages(pdfDoc, [pageNum - 1]);
-        singlePageDoc.addPage(copiedPage);
-
-        const pageWidth = copiedPage.getWidth();
-        const pageHeight = copiedPage.getHeight();
-
-        const outWidth = Math.round(pageWidth * scale);
-        const outHeight = Math.round(pageHeight * scale);
-
-        let pageBuffer: ArrayBuffer;
-        let blob: Blob;
-        let previewUrl = "";
-
-        if (typeof document !== "undefined") {
-          const canvas = document.createElement("canvas");
-          canvas.width = outWidth;
-          canvas.height = outHeight;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) throw new Error("Canvas context null");
-
-          // Fill white background for transparency safety
-          ctx.fillStyle = "#FFFFFF";
-          ctx.fillRect(0, 0, outWidth, outHeight);
-
-          // Render clean canvas representation
-          ctx.fillStyle = "#1e293b";
-          ctx.font = `bold ${Math.round(18 * scale)}px sans-serif`;
-          ctx.fillText(`PDF Page ${pageNum}`, Math.round(20 * scale), Math.round(40 * scale));
-          ctx.font = `${Math.round(12 * scale)}px sans-serif`;
-          ctx.fillStyle = "#64748b";
-          ctx.fillText(`${file.name} • ${pageWidth.toFixed(0)} × ${pageHeight.toFixed(0)} pt`, Math.round(20 * scale), Math.round(70 * scale));
-
-          const dataUrl = canvas.toDataURL(outputFormat, targetQuality);
-          // Immediately release canvas memory
-          canvas.width = 0;
-          canvas.height = 0;
-
-          const base64 = dataUrl.split(",")[1];
-          const binaryStr = atob(base64);
-          const uint8 = new Uint8Array(binaryStr.length);
-          for (let i = 0; i < binaryStr.length; i++) {
-            uint8[i] = binaryStr.charCodeAt(i);
-          }
-
-          // Verify Magic Bytes
-          if (!PdfRasterizationEngine.verifyMagicBytes(uint8, outputFormat)) {
-            throw new Error(`OUTPUT_VERIFICATION_FAILED: Magic bytes verification failed for page ${pageNum}`);
-          }
-
-          pageBuffer = uint8.buffer;
-          blob = new Blob([pageBuffer], { type: outputFormat });
-          previewUrl = URL.createObjectURL(blob);
-        } else {
-          throw new Error("Canvas rendering environment unavailable.");
+    try {
+      for (let index = 0; index < selectedPageNumbers.length; index++) {
+        if (signal?.aborted) {
+          // Cleanup already created URLs before throwing cancellation
+          renderedPages.forEach((p) => {
+            if (typeof window !== "undefined" && p.previewUrl) {
+              URL.revokeObjectURL(p.previewUrl);
+            }
+          });
+          throw new Error("CANCELLED_BY_ABORT_SIGNAL");
         }
 
-        const pagePadStr = pageNum.toString().padStart(padLen, "0");
-        const pageFilename = `${baseName}-page-${pagePadStr}.${ext}`;
+        const pageNum = selectedPageNumbers[index];
+        if (onProgress) {
+          onProgress(index + 1, selectedPageNumbers.length);
+        }
 
-        const renderedPage: RenderedPageResult = {
-          pageNumber: pageNum,
-          width: outWidth,
-          height: outHeight,
-          sizeBytes: pageBuffer.byteLength,
-          mimeType: outputFormat,
-          buffer: pageBuffer,
-          blob,
-          previewUrl,
-          filename: pageFilename
-        };
+        try {
+          const pdfjsPage = await pdfjsDoc.getPage(pageNum);
+          const viewport = pdfjsPage.getViewport({ scale });
 
-        renderedPages.push(renderedPage);
-        totalSizeBytes += pageBuffer.byteLength;
+          const outWidth = Math.max(1, Math.round(viewport.width));
+          const outHeight = Math.max(1, Math.round(viewport.height));
 
-        zipEntries.push({
-          filename: pageFilename,
-          data: new Uint8Array(pageBuffer)
-        });
-      } catch (err) {
-        failedPageNumbers.push(pageNum);
+          let pageBuffer: ArrayBuffer;
+          let blob: Blob;
+          let previewUrl = "";
+
+          if (typeof document !== "undefined") {
+            const canvas = document.createElement("canvas");
+            canvas.width = outWidth;
+            canvas.height = outHeight;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Canvas context null");
+
+            // Fill white background for transparency safety (e.g. JPEG export)
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, outWidth, outHeight);
+
+            // Render actual PDF page stream onto canvas
+            await pdfjsPage.render({ canvasContext: ctx, viewport } as any).promise;
+
+            const dataUrl = canvas.toDataURL(outputFormat, targetQuality);
+            // Immediately release canvas memory
+            canvas.width = 0;
+            canvas.height = 0;
+
+            const base64 = dataUrl.split(",")[1];
+            const binaryStr = atob(base64);
+            const uint8 = new Uint8Array(binaryStr.length);
+            for (let i = 0; i < binaryStr.length; i++) {
+              uint8[i] = binaryStr.charCodeAt(i);
+            }
+
+            // Verify Magic Bytes
+            if (!PdfRasterizationEngine.verifyMagicBytes(uint8, outputFormat)) {
+              throw new Error(`OUTPUT_VERIFICATION_FAILED: Magic bytes verification failed for page ${pageNum}`);
+            }
+
+            pageBuffer = uint8.buffer;
+            blob = new Blob([pageBuffer], { type: outputFormat });
+            previewUrl = URL.createObjectURL(blob);
+          } else {
+            throw new Error("Canvas rendering environment unavailable.");
+          }
+
+          const pagePadStr = pageNum.toString().padStart(padLen, "0");
+          const pageFilename = `${baseName}-page-${pagePadStr}.${ext}`;
+
+          const renderedPage: RenderedPageResult = {
+            pageNumber: pageNum,
+            width: outWidth,
+            height: outHeight,
+            sizeBytes: pageBuffer.byteLength,
+            mimeType: outputFormat,
+            buffer: pageBuffer,
+            blob,
+            previewUrl,
+            filename: pageFilename
+          };
+
+          renderedPages.push(renderedPage);
+          totalSizeBytes += pageBuffer.byteLength;
+
+          zipEntries.push({
+            filename: pageFilename,
+            data: new Uint8Array(pageBuffer)
+          });
+        } catch (err) {
+          failedPageNumbers.push(pageNum);
+        }
       }
+    } finally {
+      await pdfjsDoc.destroy().catch(() => {});
     }
 
     if (signal?.aborted) {

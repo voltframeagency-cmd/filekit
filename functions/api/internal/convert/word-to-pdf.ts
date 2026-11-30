@@ -64,7 +64,7 @@ export const onRequestPost = async (context: any) => {
       Authorization: `Bearer ${workerBearerToken.trim()}`,
       'Content-Type': file.type || 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       'X-File-Name': file.name || 'document.docx',
-      'X-Canary-Run-ID': req.headers.get('x-canary-run-id') || 'default',
+      'X-Canary-Run-ID': req.headers.get('x-canary-run-id') || `live_${crypto.randomUUID().slice(0, 8)}`,
       Accept: 'application/pdf',
       'X-Return-Format': 'binary',
     };
@@ -77,6 +77,7 @@ export const onRequestPost = async (context: any) => {
       method: 'POST',
       headers: forwardHeaders,
       body: fileBuffer,
+      signal: AbortSignal.timeout(45000),
     });
 
     if (!workerRes.ok) {

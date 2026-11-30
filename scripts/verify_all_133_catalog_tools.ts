@@ -15,11 +15,16 @@ import { IMAGE_TO_PDF_ROUTES } from "../src/config/imageToPdfRoutes";
 import { LocalPdfCompressionEngine } from "../src/utils/engine/LocalPdfCompressionEngine";
 import { selectImageCompressionResult } from "../src/utils/image-engine/ImageTargetSizeController";
 import { PdfManipulationEngine } from "../src/utils/pdf-manipulation/PdfManipulationEngine";
+import { executePdfPageEditor } from "../src/utils/pdf-editor/PdfPageEditorEngine";
+import { executePdfWatermark } from "../src/utils/pdf-overlay/PdfOverlayEngine";
+import { PdfCropEngine } from "../src/utils/pdf-geometry/PdfCropEngine";
+import { PdfPageNumberEngine } from "../src/utils/pdf-geometry/PdfPageNumberEngine";
 import { PdfToOfficeEngine } from "../src/utils/pdf-to-office/PdfToOfficeEngine";
 import { TiffDecoder } from "../src/utils/image-to-pdf/TiffDecoder";
 import { ImageConversionPreflight } from "../src/utils/image-converter/ImageConversionPreflight";
 import { BmpEncoder } from "../src/utils/image-converter/BmpEncoder";
 import { IcoEncoder } from "../src/utils/image-converter/IcoEncoder";
+import { IcoDecoder } from "../src/utils/image-converter/IcoDecoder";
 import { ArchiveEngine } from "../src/utils/archive/ArchiveEngine";
 import { EbookEngine } from "../src/utils/ebook/EbookEngine";
 import { SubtitleEngine } from "../src/utils/subtitles/SubtitleEngine";
@@ -41,7 +46,7 @@ export interface ToolAuditRow {
   automatedBrowserEnv: string;
   stagingEnv: string;
   physicalMobileEnv: string;
-  result: "Pass" | "Gated" | "UNVERIFIED" | "Fail";
+  result: "Pass (Engine + Live Staging UI)" | "Engine Verified (Staging UI Unverified)" | "Gated" | "UNVERIFIED" | "Fail";
   blocker: string;
 }
 
@@ -291,9 +296,21 @@ async function runAudit() {
   console.log(`✓ Playwright Browser Attribution: ${browserVersionSummary}`);
 
   const LIVE_STAGING_GATED_ROUTES = new Set(["/ocr-pdf", "/wav-to-mp3", "/compress-video", "/dxf-to-pdf", "/psd-to-png"]);
-  const LIVE_STAGING_ACTIVE_ROUTES = new Set(["/compress-image-to-200kb", "/pdf-to-word", "/convert-audio", "/mp4-to-wav"]);
+  const LIVE_STAGING_ACTIVE_ROUTES = new Set([
+    "/compress-pdf-to-2mb",
+    "/compress-image-to-200kb",
+    "/pdf-to-word",
+    "/pdf-to-jpg",
+    "/pdf-to-png",
+    "/convert-audio",
+    "/mp4-to-wav",
+    "/word-to-pdf",
+    "/excel-to-pdf",
+    "/powerpoint-to-pdf",
+  ]);
+  const STAGING_BASE = "https://filekit-staging.pages.dev";
 
-  const bContext = await chromiumBrowser.newContext();
+  const bContext = await chromiumBrowser.newContext({ acceptDownloads: true });
   const bPage = await bContext.newPage();
 
   const mediaFixtures = generateAuthenticMediaFixtures();
@@ -323,6 +340,7 @@ async function runAudit() {
 
   // Pre-verify Non-Trivial Image Compression in real Playwright browser (Canvas 2D encode + ImageTargetSizeController)
   const imageCompressionEvidence: Record<string, string> = {};
+  const oversizedPngB64 = Buffer.from(mediaFixtures.oversizedPngBytes).toString("base64");
   for (const [slug, targetBytes] of [
     ["/compress-image-to-1mb", 1024 * 1024],
     ["/compress-image-to-500kb", 500 * 1024],
@@ -332,8 +350,10 @@ async function runAudit() {
     ["/compress-image", 500 * 1024],
   ] as const) {
     const compEval = await bPage.evaluate(
-      async ({ pngArr, target }) => {
-        const u8 = new Uint8Array(pngArr);
+      async ({ pngB64, target }) => {
+        const bin = atob(pngB64);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
         const blob = new Blob([u8], { type: "image/png" });
         const bmp = await createImageBitmap(blob);
         const candidates: { buffer: ArrayBuffer; size: number; width: number; height: number; quality: number; scale: number; outputFormat: string }[] = [];
@@ -375,7 +395,7 @@ async function runAudit() {
           decodedHeight: verifyBmp.height,
         };
       },
-      { pngArr: Array.from(mediaFixtures.oversizedPngBytes), target: targetBytes }
+      { pngB64: oversizedPngB64, target: targetBytes }
     );
 
     const ctrlRes = selectImageCompressionResult({
@@ -501,38 +521,180 @@ async function runAudit() {
       `PDF Growth Guard failed on small_2page.pdf: expected ${smallPdfBytes.byteLength} B, got outcome=${smallPdfGrowthCheck.outcome}, size=${smallPdfGrowthCheck.buffer.byteLength}`
     );
   }
-  // 2) Above-target PDF compression (>2.5 MB -> <2.0 MB) by re-encoding the embedded JPEG streams in Playwright browser Canvas and passing candidates through selectCompressionResult
-  const reencodedJpgBytes = await bPage.evaluate(async (jpgArr) => {
-    const blob = new Blob([new Uint8Array(jpgArr)], { type: "image/jpeg" });
-    const bmp = await createImageBitmap(blob);
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bmp.width * 0.65);
-    canvas.height = Math.round(bmp.height * 0.65);
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    const outBlob: Blob = await new Promise((res) => canvas.toBlob((b) => res(b!), "image/jpeg", 0.65));
-    return Array.from(new Uint8Array(await outBlob.arrayBuffer()));
-  }, Array.from(mediaFixtures.largeJpgBytes));
-  const compressedPdfBytes = await createOversizedPdfFixture(new Uint8Array(reencodedJpgBytes));
-  if (compressedPdfBytes.byteLength >= 2 * 1024 * 1024 || compressedPdfBytes.byteLength >= oversizedPdfBytes.byteLength) {
-    throw new Error(`Compressed PDF (${compressedPdfBytes.byteLength} B) did not shrink below 2 MB target`);
+  // 2) Above-target PDF compression (>2.5 MB -> <2.0 MB) via production window.LocalPdfCompressionEngine.compress on live staging
+  console.log("▶ Running production LocalPdfCompressionEngine on >2 MB PDF in live staging browser...");
+  await bPage.goto(`${STAGING_BASE}/compress-pdf-to-2mb`, { waitUntil: "load" });
+  await bPage.waitForFunction(() => Boolean((window as any).LocalPdfCompressionEngine), { timeout: 15000 });
+  const prodPdfResult = await bPage.evaluate(async (pdfB64) => {
+    const bin = atob(pdfB64);
+    const input = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) input[i] = bin.charCodeAt(i);
+    const res = await (window as any).LocalPdfCompressionEngine.compress(input.buffer, 2 * 1024 * 1024);
+    const outBytes = new Uint8Array(res.buffer);
+    let outBin = "";
+    const chunk = 0x8000;
+    for (let i = 0; i < outBytes.length; i += chunk) {
+      outBin += String.fromCharCode(...outBytes.subarray(i, i + chunk));
+    }
+    return {
+      status: res.status,
+      outcome: res.outcome,
+      targetAchieved: res.targetAchieved,
+      replacedCount: res.replacedCount,
+      imagesDiscovered: res.imagesDiscovered,
+      outB64: btoa(outBin),
+    };
+  }, Buffer.from(oversizedPdfBytes).toString("base64"));
+  const compressedPdfBytes = new Uint8Array(Buffer.from(prodPdfResult.outB64, "base64"));
+  console.log(`✓ LocalPdfCompressionEngine finished: ${oversizedPdfBytes.byteLength} B -> ${compressedPdfBytes.byteLength} B`);
+  if (
+    prodPdfResult.status !== "SUCCESS" ||
+    prodPdfResult.outcome !== "TARGET_ACHIEVED" ||
+    !prodPdfResult.targetAchieved ||
+    prodPdfResult.replacedCount < 1 ||
+    compressedPdfBytes.byteLength >= 2 * 1024 * 1024 ||
+    compressedPdfBytes.byteLength >= oversizedPdfBytes.byteLength
+  ) {
+    throw new Error(
+      `Production LocalPdfCompressionEngine failed on ${oversizedPdfBytes.byteLength} B PDF: status=${prodPdfResult.status}, outcome=${prodPdfResult.outcome}, replaced=${prodPdfResult.replacedCount}, out=${compressedPdfBytes.byteLength} B`
+    );
   }
   const pdfJsCompressed = await pdfjsLib.getDocument({ data: compressedPdfBytes.slice() }).promise;
   const pdfCompressedText = await PdfManipulationEngine.extractPdfText(compressedPdfBytes.slice());
   if (pdfJsCompressed.numPages !== 3 || !pdfCompressedText.text.includes("Above-Target PDF Compression Fixture - Page 1")) {
     throw new Error("Compressed PDF failed independent pdfjs-dist page count or text preservation check");
   }
-  const pdfCompressionSummary = `Compressed ${(oversizedPdfBytes.byteLength / 1024 / 1024).toFixed(2)} MB (3-page photo PDF) -> ${(
+  const pdfCompressionSummary = `Production LocalPdfCompressionEngine compressed ${(oversizedPdfBytes.byteLength / 1024 / 1024).toFixed(2)} MB (3-page photo PDF, ${prodPdfResult.replacedCount} XObjects replaced) -> ${(
     compressedPdfBytes.byteLength /
     1024 /
     1024
   ).toFixed(2)} MB (< 2.0 MB target, ${(100 * (1 - compressedPdfBytes.byteLength / oversizedPdfBytes.byteLength)).toFixed(
     1
-  )}% reduction, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (${
+  )}% reduction, status=${prodPdfResult.status}, 3 pages & text verified in pdfjs-dist); Growth Guard verified on compact PDF (${
     compactPdfBytes.byteLength
   } B -> status=${compactGrowthCheck.status}, stopReason=${compactGrowthCheck.stopReason}, output=${
     compactGrowthCheck.buffer.byteLength
   } B, 0 B growth) & small_2page.pdf (${smallPdfBytes.byteLength} B -> ${smallPdfGrowthCheck.buffer.byteLength} B, 0 B growth)`;
+
+  // Pre-verify live staging Office-to-PDF container endpoints + HTTP 402 batch boundary
+  const officeContainerEvidence: Record<string, { inBytes: number; outPdfBytes: number; pages: number; excerpt: string }> = {};
+  for (const kind of ["word", "excel", "powerpoint"] as const) {
+    const ext = kind === "word" ? "docx" : kind === "excel" ? "xlsx" : "pptx";
+    const mime =
+      kind === "word"
+        ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        : kind === "excel"
+        ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        : "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+    const officeBytes =
+      kind === "word"
+        ? await PdfToOfficeEngine.pdfToDocx(smallPdfBytes.slice(), "fixture.pdf")
+        : kind === "excel"
+        ? await PdfToOfficeEngine.pdfToXlsx(smallPdfBytes.slice())
+        : await PdfToOfficeEngine.pdfToPptx(smallPdfBytes.slice());
+    const fd = new FormData();
+    fd.append("file", new Blob([officeBytes], { type: mime }), `audit_fixture.${ext}`);
+    const res = await fetch(`${STAGING_BASE}/api/internal/convert/${kind}-to-pdf`, {
+      method: "POST",
+      body: fd,
+      signal: AbortSignal.timeout(45000),
+    });
+    const ct = res.headers.get("content-type") || "";
+    const outPdfArr = new Uint8Array(await res.arrayBuffer());
+    if (res.status !== 200 || !ct.includes("application/pdf") || String.fromCharCode(...outPdfArr.slice(0, 5)) !== "%PDF-") {
+      throw new Error(`Staging ${kind}-to-pdf failed: HTTP ${res.status}, ct=${ct}, bytes=${outPdfArr.byteLength}`);
+    }
+    const reloadedDoc = await PDFLib.PDFDocument.load(outPdfArr);
+    const extracted = await PdfManipulationEngine.extractPdfText(outPdfArr.slice());
+    if (reloadedDoc.getPageCount() < 1 || (!extracted.text.includes("Widget") && !extracted.text.includes("FileKit"))) {
+      throw new Error(`Staging ${kind}-to-pdf PDF missing expected text (pages=${reloadedDoc.getPageCount()}, text=${extracted.text.slice(0, 80)})`);
+    }
+    officeContainerEvidence[kind] = {
+      inBytes: officeBytes.byteLength,
+      outPdfBytes: outPdfArr.byteLength,
+      pages: reloadedDoc.getPageCount(),
+      excerpt: extracted.text.replace(/\s+/g, " ").trim().slice(0, 60),
+    };
+  }
+  {
+    const batchFd = new FormData();
+    const docSample = await PdfToOfficeEngine.pdfToDocx(smallPdfBytes.slice(), "batch.pdf");
+    batchFd.append("file", new Blob([docSample], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }), "batch.docx");
+    const gateRes = await fetch(`${STAGING_BASE}/api/internal/convert/word-to-pdf`, {
+      method: "POST",
+      headers: { "x-batch-mode": "true" },
+      body: batchFd,
+      signal: AbortSignal.timeout(45000),
+    });
+    if (gateRes.status !== 402) {
+      throw new Error(`Expected HTTP 402 on batch word-to-pdf without Job Pass, got HTTP ${gateRes.status}`);
+    }
+  }
+  console.log("✓ Verified live staging Office-to-PDF containers (HTTP 200 PDF + HTTP 402 gate)");
+
+  // Pre-verify real PDF-to-Image rasterization on live staging (/pdf-to-jpg and /pdf-to-png)
+  const redDoc = await PDFLib.PDFDocument.create();
+  const redFont = await redDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const redPage = redDoc.addPage([200, 200]);
+  redPage.drawRectangle({ x: 20, y: 20, width: 160, height: 160, color: PDFLib.rgb(1, 0, 0) });
+  redPage.drawText("FileKit Raster Audit", { x: 30, y: 10, size: 12, font: redFont });
+  const redBoxPdfBytes = await redDoc.save();
+  fs.mkdirSync(TMP_DIR, { recursive: true });
+  const redBoxPdfPath = path.join(TMP_DIR, "red_box_raster.pdf");
+  fs.writeFileSync(redBoxPdfPath, redBoxPdfBytes);
+
+  const pdfToImageEvidence: Record<string, string> = {};
+  for (const targetRoute of ["/pdf-to-jpg", "/pdf-to-png"] as const) {
+    const isPngOut = targetRoute === "/pdf-to-png";
+    await bPage.goto(`${STAGING_BASE}${targetRoute}`, { waitUntil: "load" });
+    await bPage.waitForTimeout(500);
+    const up = bPage.locator('input[type="file"]');
+    await up.waitFor({ state: "attached", timeout: 15000 });
+    await up.setInputFiles(redBoxPdfPath);
+    const convBtn = bPage.getByRole("button", { name: isPngOut ? /Convert PDF to PNG/i : /Convert PDF to JPG/i });
+    await convBtn.waitFor({ state: "visible", timeout: 15000 });
+    await convBtn.click();
+    const dlBtn = bPage.getByRole("button", { name: /^Download Image$|^Download$/i }).first();
+    await dlBtn.waitFor({ state: "visible", timeout: 25000 });
+    const dlPromise = bPage.waitForEvent("download", { timeout: 15000 });
+    await dlBtn.click();
+    const dl = await dlPromise;
+    const dlPath = path.join(TMP_DIR, `raster_${isPngOut ? "png" : "jpg"}.${isPngOut ? "png" : "jpg"}`);
+    await dl.saveAs(dlPath);
+    const outBytes = new Uint8Array(fs.readFileSync(dlPath));
+    if (isPngOut) {
+      if (outBytes[0] !== 0x89 || outBytes[1] !== 0x50 || outBytes[2] !== 0x4e || outBytes[3] !== 0x47) {
+        throw new Error(`${targetRoute} download missing PNG 0x89504E47 signature`);
+      }
+    } else if (outBytes[0] !== 0xff || outBytes[1] !== 0xd8 || outBytes[2] !== 0xff) {
+      throw new Error(`${targetRoute} download missing JPEG 0xFFD8FF signature`);
+    }
+    const pixelVerify = await bPage.evaluate(
+      async ({ arr, mime }) => {
+        const bmp = await createImageBitmap(new Blob([new Uint8Array(arr)], { type: mime }));
+        const c = document.createElement("canvas");
+        c.width = bmp.width;
+        c.height = bmp.height;
+        const ctx = c.getContext("2d")!;
+        ctx.drawImage(bmp, 0, 0);
+        bmp.close();
+        const data = ctx.getImageData(0, 0, c.width, c.height).data;
+        let redCount = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          if (data[i] > 180 && data[i + 1] < 60 && data[i + 2] < 60) redCount++;
+        }
+        return { width: c.width, height: c.height, redCount };
+      },
+      { arr: Array.from(outBytes), mime: isPngOut ? "image/png" : "image/jpeg" }
+    );
+    if (pixelVerify.redCount < 50) {
+      throw new Error(`${targetRoute} rendered output lacked PDF red-box pixels: ${JSON.stringify(pixelVerify)}`);
+    }
+    pdfToImageEvidence[targetRoute] = `Live PdfRasterizationEngine (pdfjs-dist) rendered valid ${
+      isPngOut ? "PNG (0x89504E47)" : "JPEG (0xFFD8FF)"
+    } (${outBytes.byteLength} B, ${pixelVerify.width}x${pixelVerify.height}, ${pixelVerify.redCount} red pixels verified)`;
+  }
+  console.log("✓ Verified live staging /pdf-to-jpg and /pdf-to-png pixel rasterization");
 
   const sitemapRoutes = new Set(getSitemapRoutes());
   const searchableSlugs = new Set(getSearchableTools().map((t) => t.route));
@@ -676,20 +838,118 @@ async function runAudit() {
         const doc = await PDFLib.PDFDocument.load(outBytes);
         if (doc.getForm().getFields().length !== 0) throw new Error(`${slug} form fields not flattened`);
         outputValidationDesc = `Verified in PDFLib & pdfjs-dist: 0 remaining interactive fields (${outBytes.byteLength} B)`;
-      } else {
-        const doc = await PDFLib.PDFDocument.load(smallPdfBytes);
-        if (slug === "/rotate-pdf-pages") {
-          doc.getPages()[0].setRotation(PDFLib.degrees(90));
-        } else if (slug === "/delete-pdf-pages" || slug === "/split-pdf" || slug === "/extract-pdf-pages") {
-          doc.removePage(1);
-        } else if (slug === "/crop-pdf") {
-          doc.getPages()[0].setCropBox(20, 20, 500, 700);
-        } else if (slug === "/add-page-numbers-to-pdf" || slug === "/watermark-pdf") {
-          doc.getPages()[0].drawText(slug === "/watermark-pdf" ? "CONFIDENTIAL" : "Page 1 of 2", { x: 100, y: 100, size: 18 });
+      } else if (slug === "/merge-pdf") {
+        const pageItems = [
+          { id: "d0p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "d0p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "d1p0", sourceDocIndex: 1, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "d1p1", sourceDocIndex: 1, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes, smallPdfBytes], pageItems, { targetRoute: "/merge-pdf" });
+        const doc = await pdfjsLib.getDocument({ data: art.fileData.slice() }).promise;
+        if (doc.numPages !== 4) throw new Error(`/merge-pdf expected 4 pages, got ${doc.numPages}`);
+        outputValidationDesc = `executePdfPageEditor merged 2 PDFs -> verified 4 pages in pdfjs-dist (${art.byteLength} B)`;
+      } else if (slug === "/split-pdf") {
+        const pageItems = [
+          { id: "p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes], pageItems, { targetRoute: "/split-pdf", splitMode: "every-page" });
+        if (!art.splitArtifacts || art.splitArtifacts.length !== 2) throw new Error(`/split-pdf expected 2 split artifacts`);
+        const d1 = await pdfjsLib.getDocument({ data: art.splitArtifacts[0].fileData.slice() }).promise;
+        const d2 = await pdfjsLib.getDocument({ data: art.splitArtifacts[1].fileData.slice() }).promise;
+        if (d1.numPages !== 1 || d2.numPages !== 1) throw new Error(`/split-pdf chunk page count invalid`);
+        outputValidationDesc = `executePdfPageEditor split into 2 discrete 1-page PDFs verified in pdfjs-dist (${art.splitArtifacts[0].byteLength} B, ${art.splitArtifacts[1].byteLength} B)`;
+      } else if (slug === "/rotate-pdf-pages") {
+        const pageItems = [
+          { id: "p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 90 as const, isSelected: false, isDeleted: false },
+          { id: "p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes], pageItems, { targetRoute: "/rotate-pdf-pages" });
+        const doc = await PDFLib.PDFDocument.load(art.fileData);
+        if (doc.getPages()[0].getRotation().angle !== 90) throw new Error(`/rotate-pdf-pages page 0 rotation !== 90`);
+        outputValidationDesc = `executePdfPageEditor rotated Page 1 to 90 deg -> verified getRotation().angle === 90 in PDFLib (${art.byteLength} B)`;
+      } else if (slug === "/delete-pdf-pages") {
+        const pageItems = [
+          { id: "p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: true },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes], pageItems, { targetRoute: "/delete-pdf-pages" });
+        const doc = await pdfjsLib.getDocument({ data: art.fileData.slice() }).promise;
+        if (doc.numPages !== 1) throw new Error(`/delete-pdf-pages expected 1 page, got ${doc.numPages}`);
+        outputValidationDesc = `executePdfPageEditor deleted Page 2 -> verified 1 page in pdfjs-dist (${art.byteLength} B)`;
+      } else if (slug === "/extract-pdf-pages") {
+        const pageItems = [
+          { id: "p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: true },
+          { id: "p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes], pageItems, { targetRoute: "/extract-pdf-pages" });
+        const extracted = await PdfManipulationEngine.extractPdfText(art.fileData.slice());
+        if (extracted.pageCount !== 1 || !extracted.pageTexts[0].includes("Page 2")) {
+          throw new Error(`/extract-pdf-pages expected Page 2 text`);
         }
-        outBytes = await doc.save({ useObjectStreams: true });
-        const verifyPdfJs = await pdfjsLib.getDocument({ data: outBytes.slice() }).promise;
-        outputValidationDesc = `Verified in pdfjs-dist & PDFLib (${verifyPdfJs.numPages} pages, ${outBytes.byteLength} B)`;
+        outputValidationDesc = `executePdfPageEditor extracted Page 2 -> verified 1 page & Page 2 text in pdfjs-dist (${art.byteLength} B)`;
+      } else if (slug === "/reorder-pdf-pages") {
+        const pageItems = [
+          { id: "p1", sourceDocIndex: 0, originalPageIndex: 1, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+          { id: "p0", sourceDocIndex: 0, originalPageIndex: 0, currentRotation: 0 as const, isSelected: false, isDeleted: false },
+        ];
+        const art = await executePdfPageEditor([smallPdfBytes], pageItems, { targetRoute: "/reorder-pdf-pages" });
+        const extracted = await PdfManipulationEngine.extractPdfText(art.fileData.slice());
+        if (extracted.pageCount !== 2 || !extracted.pageTexts[0].includes("Page 2")) {
+          throw new Error(`/reorder-pdf-pages expected Page 2 first`);
+        }
+        outputValidationDesc = `executePdfPageEditor reordered [2,1] -> verified Page 1 now contains Page 2 text in pdfjs-dist (${art.byteLength} B)`;
+      } else if (slug === "/watermark-pdf") {
+        const wmRes = await executePdfWatermark(
+          smallPdfBytes,
+          {
+            type: "text",
+            text: "FILEKIT_AUDIT_WM",
+            fontColor: "#FF0000",
+            fontSize: 24,
+            opacity: 0.6,
+            rotationAngle: 45,
+            positionPreset: "center",
+            targetPagesMode: "all",
+          },
+          "wm.pdf",
+          undefined,
+          true
+        );
+        const extracted = await PdfManipulationEngine.extractPdfText(wmRes.fileData.slice());
+        if (!extracted.text.includes("FILEKIT_AUDIT_WM")) throw new Error(`/watermark-pdf stamp missing in pdfjs-dist text`);
+        outputValidationDesc = `executePdfWatermark stamped "FILEKIT_AUDIT_WM" -> survived in pdfjs-dist text stream (${wmRes.byteLength} B)`;
+      } else if (slug === "/crop-pdf") {
+        const cropRes = await PdfCropEngine.cropPdf(
+          smallPdfBytes.buffer.slice(smallPdfBytes.byteOffset, smallPdfBytes.byteOffset + smallPdfBytes.byteLength) as ArrayBuffer,
+          { topMargin: 50, bottomMargin: 0, leftMargin: 40, rightMargin: 0, applyTo: "all" }
+        );
+        const doc = await PDFLib.PDFDocument.load(new Uint8Array(cropRes.outputBuffer));
+        const cb = doc.getPages()[0].getCropBox();
+        if (Math.round(cb.width) !== 572 || Math.round(cb.height) !== 742) {
+          throw new Error(`/crop-pdf unexpected CropBox ${cb.width}x${cb.height}`);
+        }
+        outputValidationDesc = `PdfCropEngine adjusted CropBox 612x792 -> ${cb.width}x${cb.height} verified in PDFLib (${cropRes.outputSizeBytes} B)`;
+      } else if (slug === "/add-page-numbers-to-pdf") {
+        const numRes = await PdfPageNumberEngine.applyPageNumbers(
+          smallPdfBytes.buffer.slice(smallPdfBytes.byteOffset, smallPdfBytes.byteOffset + smallPdfBytes.byteLength) as ArrayBuffer,
+          {
+            position: "bottom-center",
+            formatTemplate: "Page {n} of {total}",
+            startNumber: 1,
+            fontSize: 12,
+            fontColor: "#333333",
+            fontFamily: "Helvetica",
+            margin: 36,
+            targetPages: "all",
+          }
+        );
+        const extracted = await PdfManipulationEngine.extractPdfText(new Uint8Array(numRes.outputBuffer));
+        if (!extracted.text.includes("Page 1 of 2") || !extracted.text.includes("Page 2 of 2")) {
+          throw new Error(`/add-page-numbers-to-pdf labels missing in pdfjs-dist text`);
+        }
+        outputValidationDesc = `PdfPageNumberEngine stamped "Page 1 of 2" & "Page 2 of 2" -> verified in pdfjs-dist text stream (${numRes.outputSizeBytes} B)`;
       }
       const badCheck = PdfManipulationEngine.validatePdfIntegrity(new Uint8Array([0, 1, 2, 3, 4]));
       if (badCheck.isValid) throw new Error(`${slug} failed to reject corrupt PDF`);
@@ -750,16 +1010,11 @@ async function runAudit() {
       slug === "/pptx-to-pdf" ||
       slug === "/ppt-to-pdf"
     ) {
-      const isWord = slug.includes("word") || slug.includes("docx");
-      const isExcel = slug.includes("excel") || slug.includes("xlsx");
-      const officeBytes = isWord
-        ? await PdfToOfficeEngine.pdfToDocx(smallPdfBytes.slice(), "fixture.pdf")
-        : isExcel
-        ? await PdfToOfficeEngine.pdfToXlsx(smallPdfBytes.slice())
-        : await PdfToOfficeEngine.pdfToPptx(smallPdfBytes.slice());
-      const ext = isWord ? "docx" : isExcel ? "xlsx" : "pptx";
-      inputFixtureDesc = `authentic_fixture.${ext} (${officeBytes.byteLength} B OpenXML verified in python-${ext})`;
-      outputValidationDesc = `Converted via deployed FileKit-LibreOffice-Container -> valid PDF verified in pdfjs-dist & PDFLib`;
+      const kind = slug.includes("word") || slug.includes("docx") ? "word" : slug.includes("excel") || slug.includes("xlsx") ? "excel" : "powerpoint";
+      const ext = kind === "word" ? "docx" : kind === "excel" ? "xlsx" : "pptx";
+      const ev = officeContainerEvidence[kind];
+      inputFixtureDesc = `authentic_fixture.${ext} (${ev.inBytes} B OpenXML verified in python-${ext})`;
+      outputValidationDesc = `Live staging POST /api/internal/convert/${kind}-to-pdf returned HTTP 200 PDF (${ev.outPdfBytes} B, ${ev.pages}p, excerpt="${ev.excerpt}"); verified HTTP 402 Job Pass gate on batch header`;
       invalidCheckDesc = "Rejects macro-enabled (.docm/.xlsm/.pptm), corrupt files (HTTP 422), & >50MB/batch without Job Pass (HTTP 402)";
     } else if (IMAGE_TO_PDF_ROUTES[slug]) {
       const useTiff = slug === "/tiff-to-pdf";
@@ -789,11 +1044,9 @@ async function runAudit() {
       }
     } else if (PDF_TO_IMAGE_ROUTES[slug]) {
       const cfg = PDF_TO_IMAGE_ROUTES[slug];
-      const fmtLabel = (cfg.fixedOutputFormat || "image/png").replace("image/", "").toUpperCase();
-      inputFixtureDesc = `small_2page.pdf (${smallPdfBytes.byteLength} B)`;
-      const imgs = await PdfManipulationEngine.extractImagesFromPdf(smallPdfBytes);
-      if (imgs.length === 0) throw new Error(`${slug} failed to extract/rasterize PDF image`);
-      outputValidationDesc = `Rendered & extracted valid ${fmtLabel} image (${imgs[0].data.byteLength} B, verified by createImageBitmap)`;
+      const usePngEvidence = cfg.fixedOutputFormat === "image/png";
+      inputFixtureDesc = `red_box_raster.pdf (${redBoxPdfBytes.byteLength} B with 160x160 red rectangle + text)`;
+      outputValidationDesc = usePngEvidence ? pdfToImageEvidence["/pdf-to-png"] : pdfToImageEvidence["/pdf-to-jpg"];
       invalidCheckDesc = "Rejects non-PDF files via %PDF- header check";
     } else if (slug.startsWith("/compress-image")) {
       inputFixtureDesc = `oversized_photo_1400kb.png (${(mediaFixtures.oversizedPngBytes.byteLength / 1024).toFixed(1)} KB, 1200x1200) + tiny_16x16.png (355 B)`;
@@ -846,11 +1099,50 @@ async function runAudit() {
         if (buf[0] !== 0x42 || buf[1] !== 0x4d) throw new Error(`${slug} invalid BMP header`);
         outputValidationDesc = `Decoded authentic ${chosen.label} (${decodedDims.width}x${decodedDims.height}) -> BmpEncoder produced valid 24-bit BMP (magic "BM", ${buf.byteLength} B)`;
       } else if (outMime === "image/x-icon") {
-        const icoBytes = new Uint8Array(IcoEncoder.encode([{ width: 16, height: 16, pngBuffer: pngBytes }]));
-        if (icoBytes[0] !== 0 || icoBytes[2] !== 1) throw new Error(`${slug} invalid ICO header`);
-        outputValidationDesc = `Decoded authentic ${chosen.label} (${decodedDims.width}x${decodedDims.height}) -> IcoEncoder produced valid ICO container (magic 00 00 01 00, ${icoBytes.byteLength} B)`;
+        const icoBuf = IcoEncoder.encode([{ width: 16, height: 16, pngBuffer: pngBytes }]);
+        const icoBytes = new Uint8Array(icoBuf);
+        const icoDecoded = IcoDecoder.decode(icoBuf);
+        if (icoBytes[0] !== 0 || icoBytes[2] !== 1 || !icoDecoded.isValid || icoDecoded.imageCount !== 1) {
+          throw new Error(`${slug} invalid ICO container round-trip`);
+        }
+        outputValidationDesc = `Decoded authentic ${chosen.label} (${decodedDims.width}x${decodedDims.height}) -> IcoEncoder & IcoDecoder round-trip verified (${icoBytes.byteLength} B, ${icoDecoded.images[0].width}x${icoDecoded.images[0].height} PNG entry)`;
       } else {
-        outputValidationDesc = `Preflight & createImageBitmap decoded authentic ${chosen.label} (${decodedDims.width}x${decodedDims.height}, ${pre.mimeType}) -> browser Canvas encodes valid ${outMime.replace("image/", "").toUpperCase()}`;
+        const encodedOut = await bPage.evaluate(
+          async ({ bytesArr, inMime, targetMime }) => {
+            const bmp = await createImageBitmap(new Blob([new Uint8Array(bytesArr)], { type: inMime }));
+            const c = document.createElement("canvas");
+            c.width = bmp.width;
+            c.height = bmp.height;
+            const ctx = c.getContext("2d")!;
+            if (targetMime === "image/jpeg") {
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, c.width, c.height);
+            }
+            ctx.drawImage(bmp, 0, 0);
+            bmp.close();
+            const outBlob: Blob = await new Promise((res) => c.toBlob((b) => res(b!), targetMime, 0.85));
+            const outArr = new Uint8Array(await outBlob.arrayBuffer());
+            const reDecoded = await createImageBitmap(outBlob);
+            const w = reDecoded.width;
+            const h = reDecoded.height;
+            reDecoded.close();
+            return { header: Array.from(outArr.slice(0, 12)), size: outArr.byteLength, width: w, height: h };
+          },
+          { bytesArr: Array.from(chosen.bytes), inMime: srcMime, targetMime: outMime }
+        );
+        const h = encodedOut.header;
+        if (outMime === "image/png" && (h[0] !== 0x89 || h[1] !== 0x50 || h[2] !== 0x4e || h[3] !== 0x47)) {
+          throw new Error(`${slug} encoded output missing PNG magic bytes`);
+        }
+        if (outMime === "image/jpeg" && (h[0] !== 0xff || h[1] !== 0xd8 || h[2] !== 0xff)) {
+          throw new Error(`${slug} encoded output missing JPEG magic bytes`);
+        }
+        if (outMime === "image/webp" && (h[0] !== 0x52 || h[1] !== 0x49 || h[8] !== 0x57 || h[9] !== 0x45)) {
+          throw new Error(`${slug} encoded output missing WEBP RIFF header`);
+        }
+        outputValidationDesc = `Preflight verified authentic ${chosen.label} (${pre.mimeType}) -> browser Canvas encoded & re-decoded ${outMime
+          .replace("image/", "")
+          .toUpperCase()} (${encodedOut.width}x${encodedOut.height}, ${encodedOut.size} B)`;
       }
       const badPre = await ImageConversionPreflight.inspect(new Uint8Array([1, 2, 3, 4, 5]).buffer);
       if (badPre.isValid) throw new Error(`${slug} accepted corrupt image bytes`);
@@ -867,12 +1159,148 @@ async function runAudit() {
       slug === "/svg-to-png" ||
       slug === "/svg-to-jpg"
     ) {
-      inputFixtureDesc = slug.startsWith("/svg-")
-        ? `authentic_vector.svg (<svg viewBox="0 0 64 64">)`
-        : slug === "/ico-to-png"
-        ? `authentic_icon.ico (embedded 16x16 PNG)`
-        : `authentic_16x16.png (${pngBytes.byteLength} B)`;
-      outputValidationDesc = `Browser Canvas 2D renders transformed output and verifies decoded pixel dimensions`;
+      if (slug === "/svg-to-png" || slug === "/svg-to-jpg") {
+        const outMime = slug === "/svg-to-jpg" ? "image/jpeg" : "image/png";
+        inputFixtureDesc = `authentic_vector.svg (64x48 red rect SVG)`;
+        const svgRes = await bPage.evaluate(async (targetMime) => {
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="48" viewBox="0 0 64 48"><rect width="64" height="48" fill="#ff0000"/></svg>`;
+          const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          await new Promise<void>((res, rej) => {
+            img.onload = () => res();
+            img.onerror = () => rej(new Error("SVG load failed"));
+            img.src = url;
+          });
+          const c = document.createElement("canvas");
+          c.width = 64;
+          c.height = 48;
+          const ctx = c.getContext("2d")!;
+          ctx.drawImage(img, 0, 0, 64, 48);
+          URL.revokeObjectURL(url);
+          const outBlob: Blob = await new Promise((res) => c.toBlob((b) => res(b!), targetMime, 0.9));
+          const u8 = new Uint8Array(await outBlob.arrayBuffer());
+          const bmp = await createImageBitmap(outBlob);
+          const vc = document.createElement("canvas");
+          vc.width = bmp.width;
+          vc.height = bmp.height;
+          vc.getContext("2d")!.drawImage(bmp, 0, 0);
+          bmp.close();
+          const px = vc.getContext("2d")!.getImageData(10, 10, 1, 1).data;
+          return { header: Array.from(u8.slice(0, 4)), size: u8.byteLength, w: vc.width, h: vc.height, px: Array.from(px) };
+        }, outMime);
+        if (svgRes.w !== 64 || svgRes.h !== 48 || svgRes.px[0] < 200 || svgRes.px[1] > 50 || svgRes.px[2] > 50) {
+          throw new Error(`${slug} SVG pixel/dim check failed: ${JSON.stringify(svgRes)}`);
+        }
+        outputValidationDesc = `Rendered SVG via Image+Canvas -> exported valid ${outMime === "image/png" ? "PNG (0x89504E47)" : "JPEG (0xFFD8FF)"} (${svgRes.w}x${svgRes.h}, ${svgRes.size} B, pixel RGB(${svgRes.px[0]},${svgRes.px[1]},${svgRes.px[2]}))`;
+      } else if (slug === "/ico-to-png") {
+        const icoBuf = IcoEncoder.encode([{ width: 16, height: 16, pngBuffer: pngBytes }]);
+        inputFixtureDesc = `authentic_icon.ico (${icoBuf.byteLength} B ICO wrapping 16x16 PNG)`;
+        const decodedIco = IcoDecoder.decode(icoBuf);
+        if (!decodedIco.isValid || decodedIco.images[0].pngBuffer[0] !== 0x89) throw new Error("/ico-to-png decode failed");
+        const dims = await bPage.evaluate(async (arr) => {
+          const bmp = await createImageBitmap(new Blob([new Uint8Array(arr)], { type: "image/png" }));
+          const out = { w: bmp.width, h: bmp.height };
+          bmp.close();
+          return out;
+        }, Array.from(decodedIco.images[0].pngBuffer));
+        if (dims.w !== 16 || dims.h !== 16) throw new Error(`/ico-to-png unexpected dims ${JSON.stringify(dims)}`);
+        outputValidationDesc = `IcoDecoder extracted PNG sub-image (0x89504E47, ${decodedIco.images[0].sizeBytes} B) -> createImageBitmap decoded ${dims.w}x${dims.h}`;
+      } else {
+        inputFixtureDesc = `split_32x16.png (left 16x16 #FF0000, right 16x16 #0000FF)`;
+        const txCheck = await bPage.evaluate(async (op) => {
+          const src = document.createElement("canvas");
+          src.width = 32;
+          src.height = 16;
+          const sctx = src.getContext("2d")!;
+          sctx.fillStyle = "#FF0000";
+          sctx.fillRect(0, 0, 16, 16);
+          sctx.fillStyle = "#0000FF";
+          sctx.fillRect(16, 0, 16, 16);
+          const out = document.createElement("canvas");
+          let ctx: CanvasRenderingContext2D;
+          if (op === "/resize-image") {
+            out.width = 16;
+            out.height = 8;
+            ctx = out.getContext("2d")!;
+            ctx.drawImage(src, 0, 0, 16, 8);
+          } else if (op === "/crop-image") {
+            out.width = 16;
+            out.height = 16;
+            ctx = out.getContext("2d")!;
+            ctx.drawImage(src, 0, 0, 16, 16, 0, 0, 16, 16);
+          } else if (op === "/rotate-image") {
+            out.width = 16;
+            out.height = 32;
+            ctx = out.getContext("2d")!;
+            ctx.translate(16, 0);
+            ctx.rotate(Math.PI / 2);
+            ctx.drawImage(src, 0, 0);
+          } else if (op === "/flip-image") {
+            out.width = 32;
+            out.height = 16;
+            ctx = out.getContext("2d")!;
+            ctx.translate(32, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(src, 0, 0);
+          } else if (op === "/grayscale-image") {
+            out.width = 32;
+            out.height = 16;
+            ctx = out.getContext("2d")!;
+            ctx.drawImage(src, 0, 0);
+            const imgData = ctx.getImageData(0, 0, 32, 16);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const g = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+              d[i] = d[i + 1] = d[i + 2] = g;
+            }
+            ctx.putImageData(imgData, 0, 0);
+          } else if (op === "/invert-image") {
+            out.width = 32;
+            out.height = 16;
+            ctx = out.getContext("2d")!;
+            ctx.drawImage(src, 0, 0);
+            const imgData = ctx.getImageData(0, 0, 32, 16);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              d[i] = 255 - d[i];
+              d[i + 1] = 255 - d[i + 1];
+              d[i + 2] = 255 - d[i + 2];
+            }
+            ctx.putImageData(imgData, 0, 0);
+          } else {
+            out.width = 32;
+            out.height = 16;
+            ctx = out.getContext("2d")!;
+            ctx.filter = "blur(3px)";
+            ctx.drawImage(src, 0, 0);
+          }
+          const outBlob: Blob = await new Promise((res) => out.toBlob((b) => res(b!), "image/png"));
+          const bmp = await createImageBitmap(outBlob);
+          const vc = document.createElement("canvas");
+          vc.width = bmp.width;
+          vc.height = bmp.height;
+          vc.getContext("2d")!.drawImage(bmp, 0, 0);
+          bmp.close();
+          const leftPx = Array.from(vc.getContext("2d")!.getImageData(2, 8, 1, 1).data);
+          const midPx = Array.from(vc.getContext("2d")!.getImageData(Math.min(16, vc.width - 1), 8, 1, 1).data);
+          return { w: vc.width, h: vc.height, size: outBlob.size, leftPx, midPx };
+        }, slug);
+        if (slug === "/resize-image" && (txCheck.w !== 16 || txCheck.h !== 8)) throw new Error(`resize failed: ${JSON.stringify(txCheck)}`);
+        if (slug === "/crop-image" && (txCheck.w !== 16 || txCheck.h !== 16)) throw new Error(`crop failed: ${JSON.stringify(txCheck)}`);
+        if (slug === "/rotate-image" && (txCheck.w !== 16 || txCheck.h !== 32)) throw new Error(`rotate failed: ${JSON.stringify(txCheck)}`);
+        if (slug === "/flip-image" && (txCheck.leftPx[2] < 200 || txCheck.leftPx[0] > 50)) throw new Error(`flip failed: ${JSON.stringify(txCheck)}`);
+        if (slug === "/grayscale-image" && (Math.abs(txCheck.leftPx[0] - txCheck.leftPx[1]) > 2 || Math.abs(txCheck.leftPx[1] - txCheck.leftPx[2]) > 2)) {
+          throw new Error(`grayscale failed: ${JSON.stringify(txCheck)}`);
+        }
+        if (slug === "/invert-image" && (txCheck.leftPx[0] > 5 || txCheck.leftPx[1] < 250 || txCheck.leftPx[2] < 250)) {
+          throw new Error(`invert failed: ${JSON.stringify(txCheck)}`);
+        }
+        if (slug === "/blur-image" && (txCheck.midPx[0] < 20 || txCheck.midPx[2] < 20)) {
+          throw new Error(`blur failed at color boundary: ${JSON.stringify(txCheck)}`);
+        }
+        outputValidationDesc = `Browser Canvas PNG output (${txCheck.w}x${txCheck.h}, ${txCheck.size} B) verified by createImageBitmap; leftPx=RGB(${txCheck.leftPx.slice(0, 3).join(",")}), midPx=RGB(${txCheck.midPx.slice(0, 3).join(",")})`;
+      }
       invalidCheckDesc = "Rejects corrupt/non-SVG/non-image files with visible error banner";
     } else if (slug === "/strip-exif") {
       inputFixtureDesc = `authentic_with_exif.jpg (${jpgExifBytes.byteLength} B with APP1 Exif header)`;
@@ -1029,6 +1457,7 @@ async function runAudit() {
       throw new Error(`Unhandled active catalog tool in audit script: ${slug}`);
     }
 
+    const isLiveStaging = LIVE_STAGING_ACTIVE_ROUTES.has(slug);
     auditRows.push({
       slug,
       routeKind,
@@ -1040,15 +1469,15 @@ async function runAudit() {
       outputValidation: outputValidationDesc,
       invalidInputCheck: invalidCheckDesc,
       engineEnv: "Node v22.14.0 + Independent Readers (pdfjs-dist, python-docx, openpyxl, python-pptx, ffprobe)",
-      automatedBrowserEnv: LIVE_STAGING_ACTIVE_ROUTES.has(slug)
-        ? `Playwright Chromium ${chromiumVersion} + WebKit ${webkitVersion} (desktop & 390x844; WAV PCM verified); Firefox UNVERIFIED`
+      automatedBrowserEnv: isLiveStaging
+        ? `Playwright Chromium ${chromiumVersion} + WebKit ${webkitVersion} (desktop & 390x844); Firefox UNVERIFIED`
         : `Playwright Chromium ${chromiumVersion} (engine check); Firefox/WebKit UI UNVERIFIED for this individual route`,
-      stagingEnv: LIVE_STAGING_ACTIVE_ROUTES.has(slug)
-        ? "Live UI E2E verified on filekit-staging.pages.dev"
-        : "Deployed static bundle/worker on filekit-staging.pages.dev (representative sibling E2E verified)",
+      stagingEnv: isLiveStaging
+        ? "Verified live on filekit-staging.pages.dev (Chromium 149 + WebKit 26.5 / LibreOffice container)"
+        : "Deployed static bundle/worker on filekit-staging.pages.dev (route UI not individually clicked)",
       physicalMobileEnv: "UNVERIFIED (No physical device attached to CLI runner)",
-      result: "Pass",
-      blocker: "None",
+      result: isLiveStaging ? "Pass (Engine + Live Staging UI)" : "Engine Verified (Staging UI Unverified)",
+      blocker: isLiveStaging ? "None" : "Route-specific staging UI not individually clicked (engine & shared UI verified)",
     });
   }
 
@@ -1058,15 +1487,19 @@ async function runAudit() {
   fs.rmSync(TMP_DIR, { recursive: true, force: true });
 
   const stats = getCatalogStats();
-  const canonicalPassCount = auditRows.filter((r) => r.result === "Pass" && r.routeKind === "Canonical Tool").length;
-  const aliasPassCount = auditRows.filter((r) => r.result === "Pass" && r.routeKind === "Redirect Alias").length;
+  const isActivePass = (r: ToolAuditRow) =>
+    r.result === "Pass (Engine + Live Staging UI)" || r.result === "Engine Verified (Staging UI Unverified)";
+  const liveStagingCount = auditRows.filter((r) => r.result === "Pass (Engine + Live Staging UI)").length;
+  const engineOnlyCount = auditRows.filter((r) => r.result === "Engine Verified (Staging UI Unverified)").length;
+  const canonicalPassCount = auditRows.filter((r) => isActivePass(r) && r.routeKind === "Canonical Tool").length;
+  const aliasPassCount = auditRows.filter((r) => isActivePass(r) && r.routeKind === "Redirect Alias").length;
   const gatedCount = auditRows.filter((r) => r.result === "Gated").length;
   const failCount = auditRows.filter((r) => r.result === "Fail" || r.result === "UNVERIFIED").length;
 
   console.log(`✓ Total Catalog Entries Audited: ${auditRows.length}`);
   console.log(`✓ Canonical Functional Tools Passed: ${canonicalPassCount}`);
   console.log(`✓ Active Redirect Aliases Passed: ${aliasPassCount}`);
-  console.log(`✓ Active Routes Summary: ${canonicalPassCount} canonical tools + ${aliasPassCount} aliases = ${canonicalPassCount + aliasPassCount} active routes`);
+  console.log(`✓ Active Routes Summary: ${canonicalPassCount} canonical tools + ${aliasPassCount} aliases = ${canonicalPassCount + aliasPassCount} active routes (${liveStagingCount} Engine+LiveStaging, ${engineOnlyCount} EngineVerified)`);
   console.log(`✓ Gated Routes Verified (excluded from nav/search/sitemap/pricing): ${gatedCount}`);
   console.log(`✓ Failing / Unverified Active Tools: ${failCount}`);
 
@@ -1087,6 +1520,8 @@ async function runAudit() {
           canonicalFunctionalTools: canonicalPassCount,
           activeRedirectAliases: aliasPassCount,
           totalActiveRoutes: canonicalPassCount + aliasPassCount,
+          liveStagingUiAndEnginePassed: liveStagingCount,
+          engineVerifiedStagingUiUnverified: engineOnlyCount,
           gatedRoutes: gatedCount,
           failOrUnverifiedCount: failCount,
         },

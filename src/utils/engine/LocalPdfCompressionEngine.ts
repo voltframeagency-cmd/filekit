@@ -147,6 +147,9 @@ export class LocalPdfCompressionEngine {
 
         if (typeof Worker !== "undefined" && !isNodeTest) {
           result = await this.runWorkerPass(sliceToTransfer, step.scale, step.quality, abortSignal);
+          if (result.replacedCount === 0 && imagesDiscovered > 0 && typeof document !== "undefined" && !abortSignal?.aborted) {
+            result = await this.runDirectPass(originalUint8.slice(0).buffer, step.scale, step.quality);
+          }
         } else {
           result = await this.runDirectPass(sliceToTransfer, step.scale, step.quality);
         }
@@ -229,37 +232,88 @@ export class LocalPdfCompressionEngine {
           const isGray = colorSpace === PDFName.of("DeviceGray");
 
           if ((!filter || isDCT) && (!colorSpace || isRGB || isGray)) {
+            const rawBytes = obj.contents;
+            let compressedBytes: Uint8Array | null = null;
+            let outWidth = 0;
+            let outHeight = 0;
+
             if (typeof createImageBitmap !== "undefined" && typeof OffscreenCanvas !== "undefined") {
               try {
-                const rawBytes = obj.contents;
                 const blob = new Blob([rawBytes as any], { type: "image/jpeg" });
                 const bitmap = await createImageBitmap(blob);
-                const width = Math.round(bitmap.width * scale);
-                const height = Math.round(bitmap.height * scale);
-                const canvas = new OffscreenCanvas(width, height);
+                try {
+                  outWidth = Math.max(1, Math.round(bitmap.width * scale));
+                  outHeight = Math.max(1, Math.round(bitmap.height * scale));
+                  const canvas = new OffscreenCanvas(outWidth, outHeight);
+                  const ctx = canvas.getContext("2d");
+                  if (ctx) {
+                    ctx.drawImage(bitmap, 0, 0, outWidth, outHeight);
+                    const compressedBlob = await canvas.convertToBlob({
+                      type: "image/jpeg",
+                      quality: quality
+                    });
+                    const bytes = new Uint8Array(await compressedBlob.arrayBuffer());
+                    if (bytes.length > 0 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+                      compressedBytes = bytes;
+                    }
+                  }
+                } finally {
+                  bitmap.close();
+                }
+              } catch {}
+            }
+
+            if (!compressedBytes && typeof document !== "undefined") {
+              const blob = new Blob([rawBytes as any], { type: "image/jpeg" });
+              const url = URL.createObjectURL(blob);
+              try {
+                const img = new Image();
+                await new Promise<void>((resolve, reject) => {
+                  img.onload = () => resolve();
+                  img.onerror = () => reject(new Error("DOM image decode failed"));
+                  img.src = url;
+                });
+                outWidth = Math.max(1, Math.round(img.width * scale));
+                outHeight = Math.max(1, Math.round(img.height * scale));
+                const canvas = document.createElement("canvas");
+                canvas.width = outWidth;
+                canvas.height = outHeight;
                 const ctx = canvas.getContext("2d");
                 if (ctx) {
-                  ctx.drawImage(bitmap, 0, 0, width, height);
-                  const compressedBlob = await canvas.convertToBlob({
-                    type: "image/jpeg",
-                    quality: quality
-                  });
-                  const compressedBytes = new Uint8Array(await compressedBlob.arrayBuffer());
-                  const imgDict = doc.context.obj({
-                    Type: PDFName.of("XObject"),
-                    Subtype: PDFName.of("Image"),
-                    Width: width,
-                    Height: height,
-                    BitsPerComponent: 8,
-                    ColorSpace: colorSpace || PDFName.of("DeviceRGB"),
-                    Filter: PDFName.of("DCTDecode")
-                  });
-                  const newStream = PDFRawStream.of(imgDict, compressedBytes);
-                  doc.context.assign(ref, newStream);
-                  replacedCount++;
+                  ctx.drawImage(img, 0, 0, outWidth, outHeight);
+                  const dataUrl = canvas.toDataURL("image/jpeg", quality);
+                  canvas.width = 0;
+                  canvas.height = 0;
+                  const base64 = dataUrl.split(",")[1];
+                  if (base64) {
+                    const binaryStr = atob(base64);
+                    const bytes = new Uint8Array(binaryStr.length);
+                    for (let i = 0; i < binaryStr.length; i++) {
+                      bytes[i] = binaryStr.charCodeAt(i);
+                    }
+                    if (bytes.length > 0 && bytes[0] === 0xff && bytes[1] === 0xd8) {
+                      compressedBytes = bytes;
+                    }
+                  }
                 }
-                bitmap.close();
-              } catch {}
+              } catch {} finally {
+                URL.revokeObjectURL(url);
+              }
+            }
+
+            if (compressedBytes && outWidth > 0 && outHeight > 0) {
+              const imgDict = doc.context.obj({
+                Type: PDFName.of("XObject"),
+                Subtype: PDFName.of("Image"),
+                Width: outWidth,
+                Height: outHeight,
+                BitsPerComponent: 8,
+                ColorSpace: colorSpace || PDFName.of("DeviceRGB"),
+                Filter: PDFName.of("DCTDecode")
+              });
+              const newStream = PDFRawStream.of(imgDict, compressedBytes);
+              doc.context.assign(ref, newStream);
+              replacedCount++;
             }
           }
         }
