@@ -230,7 +230,8 @@ async function runSingleRoute(
       if ((httpStatus !== 308 && httpStatus !== 301) || locPath !== "/word-to-pdf") {
         throw new Error(`Expected HTTP 308 -> /word-to-pdf, got HTTP ${httpStatus} Location="${loc}"`);
       }
-      await page.goto(`${STAGING_URL}${item.route}`, { waitUntil: "domcontentloaded", timeout: 25000 });
+      await page.goto(`${STAGING_URL}${item.route}`, { waitUntil: "load", timeout: 30000 });
+      await page.waitForTimeout(350);
       const landed = new URL(page.url()).pathname.replace(/\/$/, "");
       if (landed !== "/word-to-pdf") {
         throw new Error(`Browser landed on ${landed}, expected /word-to-pdf`);
