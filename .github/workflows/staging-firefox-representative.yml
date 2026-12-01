@@ -1,0 +1,59 @@
+name: Staging Firefox Representative Verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      staging_url:
+        description: 'Immutable Cloudflare Pages staging URL to verify'
+        required: true
+        default: 'https://a0ab18fc.filekit-staging.pages.dev'
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  firefox-representative:
+    name: Playwright Firefox Representative Staging Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Ensure FFmpeg & FFprobe
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Playwright Firefox
+        run: npx playwright install --with-deps firefox
+
+      - name: Run Fail-Closed Representative Firefox Verification
+        env:
+          STAGING_URL: ${{ inputs.staging_url }}
+          GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: npx tsx scripts/verify_staging_firefox_representative.ts
+
+      - name: Upload Per-Route Firefox JSON Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-firefox-representative-results
+          path: artifacts/staging_firefox_representative_results.json
+          if-no-files-found: error
+          retention-days: 30
