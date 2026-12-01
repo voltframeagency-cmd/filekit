@@ -1,0 +1,179 @@
+{
+  "generatedAt": "2026-12-01T19:01:47.360Z",
+  "runner": "linux-x64",
+  "runUrl": "https://github.com/voltframeagency-cmd/filekit/actions/runs/46721122829",
+  "stagingUrl": "https://a0ab18fc.filekit-staging.pages.dev",
+  "deploymentId": "a0ab18fc",
+  "browser": "firefox",
+  "browserVersion": "151.0",
+  "newPageStatus": "OK",
+  "launchError": null,
+  "summary": {
+    "total": 16,
+    "pass": 16,
+    "fail": 0,
+    "skip": 0
+  },
+  "routes": [
+    {
+      "route": "/ocr-pdf",
+      "kind": "Gated Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 1103,
+      "outputBytes": 0,
+      "detail": "Visible GatedToolNotice, zero file inputs, no stale Video copy",
+      "pageErrors": []
+    },
+    {
+      "route": "/wav-to-mp3",
+      "kind": "Gated Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 696,
+      "outputBytes": 0,
+      "detail": "Visible GatedToolNotice, zero file inputs, no stale Video copy",
+      "pageErrors": []
+    },
+    {
+      "route": "/compress-video",
+      "kind": "Gated Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 687,
+      "outputBytes": 0,
+      "detail": "Visible GatedToolNotice, zero file inputs, no stale Video copy",
+      "pageErrors": []
+    },
+    {
+      "route": "/dxf-to-pdf",
+      "kind": "Gated Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 688,
+      "outputBytes": 0,
+      "detail": "Visible GatedToolNotice, zero file inputs, no stale Video copy",
+      "pageErrors": []
+    },
+    {
+      "route": "/psd-to-png",
+      "kind": "Gated Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 658,
+      "outputBytes": 0,
+      "detail": "Visible GatedToolNotice, zero file inputs, no stale Video copy",
+      "pageErrors": []
+    },
+    {
+      "route": "/pricing",
+      "kind": "Core Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 525,
+      "outputBytes": 0,
+      "detail": "Paywall card visible, no OCR claim, support@filekit.co present",
+      "pageErrors": []
+    },
+    {
+      "route": "/sitemap.xml",
+      "kind": "Core Route",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 969,
+      "outputBytes": 15046101,
+      "detail": "Verified HTTP 200 sitemap (15046101 B), active routes present, gated routes excluded",
+      "pageErrors": []
+    },
+    {
+      "route": "/docx-to-pdf",
+      "kind": "Redirect Alias",
+      "status": "PASS",
+      "httpStatus": 308,
+      "durationMs": 783,
+      "outputBytes": 0,
+      "detail": "HTTP 308 Location=\"/word-to-pdf\" -> browser landed on /word-to-pdf",
+      "pageErrors": []
+    },
+    {
+      "route": "/compress-image-to-200kb",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 2870,
+      "outputBytes": 200910,
+      "detail": "Compressed 2537KB -> 196.2KB (910x910 valid image)",
+      "pageErrors": []
+    },
+    {
+      "route": "/pdf-to-word",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 1677,
+      "outputBytes": 2628,
+      "detail": "Valid DOCX ZIP (3 entries, 2628 B), word/document.xml text verified",
+      "pageErrors": []
+    },
+    {
+      "route": "/extract-pdf-pages",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 1512,
+      "outputBytes": 974,
+      "detail": "PDFLib+pdfjs verified 1 page containing 'Page 1' only (974 B)",
+      "pageErrors": []
+    },
+    {
+      "route": "/compress-pdf-to-2mb",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 1779,
+      "outputBytes": 1366612,
+      "detail": "7.44MB -> 1.30MB (< 2 MB, 3 pages verified)",
+      "pageErrors": []
+    },
+    {
+      "route": "/pdf-to-jpg",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 1242,
+      "outputBytes": 4946,
+      "detail": "JPEG 0xFFD8FF 280x280, 50175 red pixels verified (4946 B)",
+      "pageErrors": []
+    },
+    {
+      "route": "/convert-audio",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 973,
+      "outputBytes": 141164,
+      "detail": "ffprobe: pcm_s16le 44100Hz 2ch 0.80s (141164 B)",
+      "pageErrors": []
+    },
+    {
+      "route": "/mp4-to-wav",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 929,
+      "outputBytes": 70604,
+      "detail": "ffprobe: pcm_s16le 44100Hz 1ch 0.80s (70604 B)",
+      "pageErrors": []
+    },
+    {
+      "route": "/word-to-pdf",
+      "kind": "Canonical Tool",
+      "status": "PASS",
+      "httpStatus": 200,
+      "durationMs": 7455,
+      "outputBytes": 12844,
+      "detail": "UI consent -> LibreOffice container returned 2p PDF with extracted DOCX text (12844 B)",
+      "pageErrors": []
+    }
+  ]
+}

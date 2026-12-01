@@ -227,7 +227,7 @@ async function runSingleRoute(
       httpStatus = manualRes.status;
       const loc = manualRes.headers.get("location") || "";
       const locPath = loc ? new URL(loc, STAGING_URL).pathname : "";
-      if ((httpStatus !== 308 && httpStatus !== 301) || locPath !== "/word-to-pdf") {
+      if (httpStatus !== 308 || locPath !== "/word-to-pdf") {
         throw new Error(`Expected HTTP 308 -> /word-to-pdf, got HTTP ${httpStatus} Location="${loc}"`);
       }
       await page.goto(`${STAGING_URL}${item.route}`, { waitUntil: "load", timeout: 30000 });
